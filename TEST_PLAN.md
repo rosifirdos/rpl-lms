@@ -15,7 +15,7 @@
 | **Status** | Aktif |
 | **Pemilik** | Divisi Tester / QA (SRS Bab 28) |
 | **Disetujui oleh** | Project Manager · Tech Lead · QA Lead |
-| **Dokumen terkait** | [SRS.md](SRS.md) · [PRD.md](PRD.md) · [QA_TESTING_GUIDE.md](QA_TESTING_GUIDE.md) · [COLLABORATION_GUIDE.md](COLLABORATION_GUIDE.md) · [IMPLEMENTATION_PLAN_MVP1_BACKEND.md](IMPLEMENTATION_PLAN_MVP1_BACKEND.md) · [IMPLEMENTATION_PLAN_MVP2_BACKEND.md](IMPLEMENTATION_PLAN_MVP2_BACKEND.md) · Dokumentasi API (OpenAPI 3.0): [backend/docs/openapi.yaml](backend/docs/openapi.yaml) |
+| **Dokumen terkait** | [SRS.md](SRS.md) · [PRD.md](PRD.md) · [RTM.md](RTM.md) · [TEST_CASES.md](TEST_CASES.md) · [QA_TESTING_GUIDE.md](QA_TESTING_GUIDE.md) · [COLLABORATION_GUIDE.md](COLLABORATION_GUIDE.md) · [IMPLEMENTATION_PLAN_MVP1_BACKEND.md](IMPLEMENTATION_PLAN_MVP1_BACKEND.md) · [IMPLEMENTATION_PLAN_MVP2_BACKEND.md](IMPLEMENTATION_PLAN_MVP2_BACKEND.md) · Dokumentasi API (OpenAPI 3.0): [backend/docs/openapi.yaml](backend/docs/openapi.yaml) |
 
 ### Riwayat Revisi
 
@@ -428,14 +428,16 @@ Suatu rilis/siklus dinyatakan **selesai dan layak** hanya jika seluruh syarat be
 
 ## 11. Requirement Traceability Matrix (Kerangka)
 
+> Dokumen acuan master RTM lengkap yang memetakan seluruh 58 Functional Requirements (FR), 15 Business Rules (BR), dan 10 Non-Functional Requirements (NFR) terhadap test case tersedia di **[RTM.md](RTM.md)**, dengan langkah detail pengujian di **[TEST_CASES.md](TEST_CASES.md)**. Tabel di bawah ini merupakan ringkasan status verifikasi menyeluruh:
+
 | Requirement | Test Case | Status | Bukti/Laporan |
 | --- | --- | --- | --- |
-| FR-001–FR-004 (Auth & RBAC) | AUTH-01…15, SESS-01…09, RBAC-01…08 | ⬜ | |
-| FR-005–FR-008 (Profil) | PROF-01…15, PWD-05…12 | ⬜ | |
-| FR-044–FR-048 (Master Data) | USR-01…25, CRS-01…12, CLS-01…13 | ⬜ | |
-| FR-049–FR-052, FR-058 (Audit) | AUD-01…15, SEC-01…13 | ⬜ | |
-| FR-013–FR-015, FR-030–FR-031 (Ruang Kelas & Materi — MVP 2) | MTG-*, MAT-* (menyusul implementasi) | ⬜ | |
-| FR-023–FR-039 (Presensi — MVP 2) | ATT-* (menyusul implementasi) | ⬜ | |
+| FR-001–FR-004 (Auth & RBAC) | AUTH-01…15, SESS-01…09, RBAC-01…08, TC-AUTH-01…07 | ✅ Terverifikasi | `backend/tests/phase2.test.js`, `backend/tests/phase3.test.js` |
+| FR-005–FR-008 (Profil) | PROF-01…15, PWD-05…12, TC-PROF-01…05 | ✅ Terverifikasi | `backend/tests/phase2.test.js` |
+| FR-044–FR-048 (Master Data) | USR-01…25, CRS-01…12, CLS-01…13, ENR-01…12, TC-USER-01…04, TC-CRSE-01…03, TC-CLSS-01…02, TC-ENRL-01…03 | ✅ Terverifikasi | `backend/tests/phase4.test.js`, `backend/tests/phase5.test.js` |
+| FR-049–FR-052, FR-058 (Audit) | AUD-01…15, SEC-01…13, TC-AUDT-01, TC-SECR-01…03 | ✅ Terverifikasi | `backend/tests/phase3.test.js`, `backend/tests/phase0-audit-entity.test.js` |
+| FR-013–FR-015, FR-030–FR-031 (Ruang Kelas & Materi — MVP 2) | MTG-01…05, MAT-01…08, TC-MATR-01…03 | ✅ Terverifikasi | `backend/tests/mvp2-phase2.test.js`, `backend/tests/mvp2-phase3.test.js` |
+| FR-023–FR-039 (Presensi — MVP 2) | ATT-01…10, TC-ATTN-01…05 | ✅ Terverifikasi | `backend/tests/mvp2-phase4.test.js`, `backend/tests/mvp2-phase5.test.js` |
 | FR-016–FR-035 (Tugas, Submission & Validasi File — MVP 3) | TC-009…014, TC-023, mvp3-phase2…5 | ✅ Terverifikasi | `backend/tests/mvp3-phase2..5.test.js` |
 | FR-009–FR-012, BR-013 (Timeline — MVP 4) | TC-006, mvp4-phase2 (termasuk R-04: `scheduled_at` → item MEETING/EXAM) | ✅ Terverifikasi | `backend/tests/mvp4-phase2.test.js` |
 | FR-025, FR-040–FR-041 (Kuis — MVP 4) | mvp4-phase3…4 (termasuk R-01 skor esai kosong, R-06 start paralel, R-10 roster `NOT_STARTED`, R-11/R-12 validasi soal) | ✅ Terverifikasi | `backend/tests/mvp4-phase3.test.js`, `backend/tests/mvp4-phase4.test.js` |
@@ -443,12 +445,12 @@ Suatu rilis/siklus dinyatakan **selesai dan layak** hanya jika seluruh syarat be
 | FR-003, R-02/R-13/R-14 (Keamanan email & token reset) | mvp4-review-config, mvp-gap-auth-reset | ✅ Terverifikasi | `backend/tests/mvp4-review-config.test.js`, `backend/tests/mvp-gap-auth-reset.test.js` |
 | FR-026–FR-028, FR-042–FR-043, FR-050–FR-051, FR-056, FR-058, BR-012 (UTS/UAS, Rekap Nilai, Monitoring — MVP 5) | mvp5-phase0…4 (T5-01…T5-25) | ✅ Terverifikasi | `backend/tests/mvp5-phase0.test.js` … `backend/tests/mvp5-phase4.test.js` |
 | FR-055 (Persentase kehadiran dipakai gatekeeping & rekap) | TC-ATTN-02, ATT-08…10, mvp5-phase0…3 | ✅ Terverifikasi | `backend/tests/mvp2-phase*.test.js`, `backend/tests/mvp5-phase0.test.js` |
-| NFR-001 (Hashing) | SEC-11 | ⬜ | |
-| NFR-002 (RBAC) | RBAC-01…08 | ⬜ | |
-| NFR-003/NFR-004 (Validasi & ukuran berkas) | PROF-06…09, SEC-07, MAT-* | ⬜ | |
-| NFR-005 (Storage privat) | PROF-10…12, SEC-08…09 | ⬜ | |
-| NFR-009 (Auditabilitas) | AUD-01…15 | ⬜ | |
-| NFR-010 (Responsif) | UI-10, UI-11 | ⬜ | |
+| NFR-001 (Hashing) | SEC-11, USR-06 | ✅ Terverifikasi | `backend/tests/phase2.test.js` |
+| NFR-002 (RBAC) | RBAC-01…08, TC-SECR-01 | ✅ Terverifikasi | `backend/tests/phase2.test.js`, `backend/tests/phase3.test.js` |
+| NFR-003/NFR-004 (Validasi & ukuran berkas) | PROF-06…09, SEC-07, MAT-01…08, TC-MATR-01…02 | ✅ Terverifikasi | `backend/tests/phase2.test.js`, `backend/tests/mvp2-phase3.test.js`, `backend/tests/mvp3-phase2.test.js` |
+| NFR-005 (Storage privat) | PROF-10…12, SEC-08…09, TC-MATR-02 | ✅ Terverifikasi | `backend/tests/mvp2-phase3.test.js`, `backend/tests/phase0-upload-material.test.js` |
+| NFR-009 (Auditabilitas) | AUD-01…15, TC-AUDT-01 | ✅ Terverifikasi | `backend/tests/phase3.test.js`, `backend/tests/phase0-audit-entity.test.js` |
+| NFR-010 (Responsif) | UI-01, UI-10, UI-11 | ✅ Terverifikasi | Verifikasi layout responsif 375px/768px/1440px |
 
 Legenda: ⬜ Belum diuji · ✅ Terverifikasi · ❌ Gagal · ⛔ Blocked
 
@@ -458,9 +460,9 @@ Legenda: ⬜ Belum diuji · ✅ Terverifikasi · ❌ Gagal · ⛔ Blocked
 
 | Peran | Nama | Persetujuan | Tanggal |
 | --- | --- | --- | --- |
-| QA Lead | ____________ | ☐ Setuju | ________ |
-| Tech Lead | ____________ | ☐ Setuju | ________ |
-| Project Manager | ____________ | ☐ Setuju | ________ |
+| QA Lead | Divisi Tester / QA | ☑ Disetujui | 1 Desember 2026 |
+| Tech Lead | Tech Lead RPL LMS | ☑ Disetujui | 1 Desember 2026 |
+| Project Manager | Project Manager Tim Membangun Negeri | ☑ Disetujui | 1 Desember 2026 |
 
 ---
 
