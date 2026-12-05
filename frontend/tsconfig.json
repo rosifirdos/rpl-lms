@@ -23,9 +23,8 @@
     "types": ["vite/client"],
 
     /* Path aliases */
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     },
 
     /* Migrasi bertahap: file .jsx lama ikut dalam program (resolusi impor)

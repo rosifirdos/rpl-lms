@@ -79,6 +79,9 @@ export default function ProfilePage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [avatarNotice, setAvatarNotice] = useState<{ variant: 'success' | 'error'; text: string } | null>(null);
   const [biodataNotice, setBiodataNotice] = useState<string | null>(null);
+  const [showOldPassword, setShowOldPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const pendingAvatarRef = useRef<File | null>(null);
 
   // Lepas URL preview sementara saat berganti/unmount.
@@ -480,19 +483,43 @@ export default function ProfilePage() {
           <div className="flex flex-col gap-space-md mb-space-lg">
             <Input
               label="Kata Sandi Saat Ini"
-              type="password"
+              type={showOldPassword ? 'text' : 'password'}
               autoComplete="current-password"
               placeholder="Masukkan kata sandi lama"
               error={passwordForm.formState.errors.oldPassword?.message}
+              trailing={
+                <button
+                  type="button"
+                  onClick={() => setShowOldPassword((show) => !show)}
+                  aria-label={showOldPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    {showOldPassword ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              }
               {...passwordForm.register('oldPassword')}
             />
 
             <Input
               label="Kata Sandi Baru"
-              type="password"
+              type={showNewPassword ? 'text' : 'password'}
               autoComplete="new-password"
               placeholder="Minimal 8 karakter kombinasi"
               error={passwordForm.formState.errors.newPassword?.message}
+              trailing={
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword((show) => !show)}
+                  aria-label={showNewPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    {showNewPassword ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              }
               {...passwordForm.register('newPassword')}
             />
 
@@ -510,10 +537,22 @@ export default function ProfilePage() {
 
             <Input
               label="Konfirmasi Kata Sandi Baru"
-              type="password"
+              type={showConfirmPassword ? 'text' : 'password'}
               autoComplete="new-password"
               placeholder="Ketik ulang kata sandi baru"
               error={passwordForm.formState.errors.confirmPassword?.message}
+              trailing={
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((show) => !show)}
+                  aria-label={showConfirmPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    {showConfirmPassword ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              }
               {...passwordForm.register('confirmPassword')}
             />
           </div>

@@ -225,6 +225,42 @@ describe('Halaman Profil — ganti kata sandi', () => {
     await user.click(screen.getByRole('button', { name: /perbarui kata sandi/i }));
   }
 
+  it('menampilkan dan menyembunyikan tiap field password tanpa submit form', async () => {
+    let putCalls = 0;
+    server.use(
+      http.put(`${API}/profile/password`, async () => {
+        putCalls += 1;
+        return HttpResponse.json({ success: true, data: null });
+      })
+    );
+
+    renderProfile();
+    const user = userEvent.setup();
+
+    await screen.findByRole('heading', { name: /dimas arya pratama/i });
+    await user.click(screen.getByRole('tab', { name: /keamanan & kata sandi/i }));
+
+    const oldPassword = screen.getByLabelText(/^kata sandi saat ini$/i);
+    const newPassword = screen.getByLabelText(/^kata sandi baru$/i);
+    const confirmPassword = screen.getByLabelText(/^konfirmasi kata sandi baru$/i);
+    await user.type(oldPassword, 'SandiLama123!');
+    await user.type(newPassword, 'SandiBaru456!');
+    await user.type(confirmPassword, 'SandiBaru456!');
+
+    await user.click(screen.getAllByRole('button', { name: /tampilkan kata sandi/i })[0]);
+    expect(oldPassword).toHaveAttribute('type', 'text');
+    expect(newPassword).toHaveAttribute('type', 'password');
+    expect(confirmPassword).toHaveAttribute('type', 'password');
+
+    await user.click(screen.getAllByRole('button', { name: /tampilkan kata sandi/i })[0]);
+    expect(newPassword).toHaveAttribute('type', 'text');
+    expect(oldPassword).toHaveAttribute('type', 'text');
+
+    await user.click(screen.getByRole('button', { name: /tampilkan kata sandi/i }));
+    expect(confirmPassword).toHaveAttribute('type', 'text');
+    expect(putCalls).toBe(0);
+  });
+
   it('sukses → PUT /profile/password dipanggil, sesi dibersihkan, diarahkan ke /login?password_changed=1', async () => {
     let passwordPayload: Record<string, unknown> | null = null;
     server.use(
