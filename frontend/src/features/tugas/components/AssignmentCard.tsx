@@ -56,7 +56,7 @@ export default function AssignmentCard({
           {!assignment.is_published && !isStudent && <Badge variant="neutral">Belum dibuka</Badge>}
           {status && <SubmissionStatusBadge status={status} />}
           {showCountdown && due && (
-            <DeadlineBadge target={due} now={now} contextLabel="Deadline" />
+            <DeadlineBadge target={due} now={now} />
           )}
         </div>
 
