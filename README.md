@@ -355,6 +355,30 @@ Password default seluruh akun: **`password123`**
 | Dosen | `197805102003122001` | `hadi.wijaya@kampus.ac.id` | NIDN sebagai username |
 | Mahasiswa | `2024001001` – `2024001010` | `<nim>@mhs.kampus.ac.id` | NIM sebagai username |
 
+**Akun dosen tambahan (hasil seeder):**
+
+| Username (NIDN) | Email | Mata Kuliah yang Diampu |
+| --- | --- | --- |
+| `197609012006111004` | `sukmo.sujudi@kampus.ac.id` | TIF111 (Machine Learning), TIF113 (Dasar Pemrograman) |
+| `197702082008111005` | `wayan.suparna@kampus.ac.id` | TIF112 (Metodologi Penelitian), TIF113 (Dasar Pemrograman) |
+| `197807152010111006` | `soeratin.surtini@kampus.ac.id` | TIF112 (Metodologi Penelitian), TIF113 (Dasar Pemrograman) |
+| `197912222005111007` | `parwati.prihastopo@kampus.ac.id` | TIF114 (Matematika Diskrit), TIF116 (Interaksi Manusia dan Komputer) |
+| `198005012007111008` | `putri.pancasari@kampus.ac.id` | TIF114 (Matematika Diskrit), TIF116 (Interaksi Manusia dan Komputer) |
+| `198110082009111009` | `soendjoto.prihartono@kampus.ac.id` | TIF103 (Rekayasa Perangkat Lunak), TIF114 (Matematika Diskrit) |
+| `198203152011111010` | `suwandi.kusumawardhani@kampus.ac.id` | TIF103 (Rekayasa Perangkat Lunak), TIF115 (Pengantar Teknologi Informasi) |
+| `198308222013111011` | `sukanto.suhardiyanto@kampus.ac.id` | TIF104 (Jaringan Komputer), TIF115 (Pengantar Teknologi Informasi) |
+| `198401012015111012` | `prasetia.sukamta@kampus.ac.id` | TIF104 (Jaringan Komputer), TIF115 (Pengantar Teknologi Informasi) |
+| `198506082017111013` | `soetadi.sukendar@kampus.ac.id` | TIF108 (Kecerdasan Buatan) |
+| `198611152012111014` | `sutria.sutaryan@kampus.ac.id` | TIF108 (Kecerdasan Buatan) |
+| `198704222014111015` | `sumanto.yanto@kampus.ac.id` | TIF110 (Pemrograman Mobile) |
+| `198809012016111016` | `suwarna.sadra@kampus.ac.id` | TIF110 (Pemrograman Mobile) |
+| `198902082018111017` | `yudha.surapradja@kampus.ac.id` | TIF101 (Pemrograman Web) |
+| `199007152020111018` | `susanty.sueb@kampus.ac.id` | TIF102 (Basis Data Relasional) |
+| `197212222003111019` | `sugihono.tedun@kampus.ac.id` | TIF102 (Basis Data Relasional) |
+| `197305012005111020` | `dwie.soemodisastro@kampus.ac.id` | TIF106 (Struktur Data) |
+
+> **Mata kuliah dosen pada tabel utama:** **Budi Santoso** — TIF101 (Pemrograman Web), TIF106 (Struktur Data), TIF109 (Keamanan Sistem Informasi); **Siti Aminah** — TIF102 (Basis Data Relasional), TIF107 (Sistem Operasi), TIF109 (Keamanan Sistem Informasi); **Hadi Wijaya** — TIF107 (Sistem Operasi), TIF111 (Machine Learning).
+
 > **Catatan login:** identifier dicocokkan **eksak** terhadap `username`, `email`, `nim`, `nidn`, atau `nip` — tanpa normalisasi spasi maupun angka nol di depan. Gunakan NIM persis seperti tercantum (mis. `2024001001`, bukan `0202400101`).
 
 Seeder juga membuat:
