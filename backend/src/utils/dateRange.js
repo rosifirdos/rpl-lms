@@ -14,6 +14,22 @@ export const APP_TIMEZONE_OFFSET = '+07:00';
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
+ * Resolusi pasangan rentang dari nama kanonik dan alias.
+ *
+ * `startDate`/`endDate` diprioritaskan; `from`/`to` menjadi cadangan bila
+ * kanonik tidak dikirim. Nilai string kosong dianggap tidak ada.
+ *
+ * @param {{ startDate?: string, endDate?: string, from?: string, to?: string }} filters
+ * @returns {{ start: string|null, end: string|null }}
+ */
+export function resolveDateRange({ startDate, endDate, from, to } = {}) {
+  return {
+    start: startDate || from || null,
+    end: endDate || to || null,
+  };
+}
+
+/**
  * Ubah nilai filter tanggal menjadi objek `Date` batas rentang.
  *
  * - `YYYY-MM-DD` → awal/akhir hari kalender WIB.

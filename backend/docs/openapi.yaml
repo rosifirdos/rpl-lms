@@ -3433,7 +3433,8 @@ paths:
         `startDate`/`endDate` adalah nama kanonik; `from`/`to` adalah alias dan
         diabaikan bila nama kanonik dikirim. Tanggal tanpa jam (`YYYY-MM-DD`)
         diperlakukan sebagai hari kalender WIB (Asia/Jakarta, UTC+07:00), dengan
-        `endDate` inklusif sampai `23:59:59.999`.
+        `endDate` inklusif sampai `23:59:59.999`. Rentang dengan awal setelah
+        akhir ditolak dengan `400`.
       security:
         - bearerAuth: []
       parameters:
@@ -3483,6 +3484,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: Parameter tidak valid, termasuk rentang tanggal awal yang melewati akhir
 
   /admin/audit-logs/{id}:
     get:

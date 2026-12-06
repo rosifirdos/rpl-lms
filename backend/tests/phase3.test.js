@@ -6,7 +6,11 @@ import prisma from '../src/config/prisma.js';
 import { AuditLogService } from '../src/modules/audit-log/audit-log.service.js';
 import { extractClientInfo, auditInterceptor, attachAuditHelper } from '../src/middlewares/audit.middleware.js';
 import { generalLimiter, authLimiter, createRateLimiter } from '../src/middlewares/rateLimit.middleware.js';
-import { auditLogQuerySchema, auditLogIdParamSchema } from '../src/modules/audit-log/audit-log.validation.js';
+import {
+  auditLogQuerySchema,
+  auditLogExportQuerySchema,
+  auditLogIdParamSchema,
+} from '../src/modules/audit-log/audit-log.validation.js';
 import { resetPasswordSchema } from '../src/modules/users/users.validation.js';
 import { hashPassword } from '../src/utils/password.js';
 
@@ -358,6 +362,81 @@ describe('Fase 3: Layanan Audit Trail Engine & Keamanan Server', () => {
       await assert.rejects(async () => {
         await auditLogQuerySchema.query.parseAsync({ startDate: 'bukan-tanggal-valid' });
       });
+      await assert.rejects(async () => {
+        await auditLogQuerySchema.query.parseAsync({ from: 'bukan-tanggal-valid' });
+      });
+    });
+
+    test('auditLogQuerySchema menerima alias from/to', async () => {
+      const parsed = await auditLogQuerySchema.query.parseAsync({
+        from: '2026-10-01',
+        to: '2026-10-31',
+      });
+      assert.equal(parsed.from, '2026-10-01');
+      assert.equal(parsed.to, '2026-10-31');
+    });
+
+    test('auditLogQuerySchema menolak rentang tanggal terbalik', async () => {
+      await assert.rejects(
+        async () => {
+          await auditLogQuerySchema.query.parseAsync({
+            startDate: '2026-11-30',
+            endDate: '2026-11-01',
+          });
+        },
+        /Rentang tanggal tidak valid/
+      );
+      await assert.rejects(
+        async () => {
+          await auditLogQuerySchema.query.parseAsync({
+            from: '2026-11-30',
+            to: '2026-11-01',
+          });
+        },
+        /Rentang tanggal tidak valid/
+      );
+    });
+
+    test('auditLogQuerySchema menolak campuran kanonik/alias yang terbalik', async () => {
+      await assert.rejects(
+        async () => {
+          await auditLogQuerySchema.query.parseAsync({
+            startDate: '2026-11-30',
+            to: '2026-11-01',
+          });
+        },
+        /Rentang tanggal tidak valid/
+      );
+      await assert.rejects(
+        async () => {
+          await auditLogQuerySchema.query.parseAsync({
+            from: '2026-11-30',
+            endDate: '2026-11-01',
+          });
+        },
+        /Rentang tanggal tidak valid/
+      );
+    });
+
+    test('auditLogQuerySchema menerima rentang satu hari yang sama', async () => {
+      const parsed = await auditLogQuerySchema.query.parseAsync({
+        startDate: '2026-11-01',
+        endDate: '2026-11-01',
+      });
+      assert.equal(parsed.startDate, '2026-11-01');
+      assert.equal(parsed.endDate, '2026-11-01');
+    });
+
+    test('auditLogExportQuerySchema menolak rentang tanggal terbalik', async () => {
+      await assert.rejects(
+        async () => {
+          await auditLogExportQuerySchema.query.parseAsync({
+            from: '2026-11-30',
+            to: '2026-11-01',
+          });
+        },
+        /Rentang tanggal tidak valid/
+      );
     });
 
     test('auditLogIdParamSchema menerima UUID valid dan menolak string sembarang', async () => {

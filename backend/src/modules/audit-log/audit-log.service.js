@@ -5,7 +5,7 @@ import { AppError } from '../../utils/errors.js';
 import { normalizeAuditEntity } from '../../constants/auditEntities.js';
 import { buildCsv, sanitizeFilenamePart } from '../../utils/csv.js';
 import { sanitizeAuditPayload } from '../../utils/auditSanitizer.js';
-import { parseDateRangeBoundary } from '../../utils/dateRange.js';
+import { parseDateRangeBoundary, resolveDateRange } from '../../utils/dateRange.js';
 
 /** Batas baris ekspor audit agar tidak membebani memori/proses (MVP 5 Fase 4). */
 export const AUDIT_LOG_EXPORT_ROW_LIMIT = 10000;
@@ -232,8 +232,7 @@ export class AuditLogService {
       where.user_id = { equals: userId || user_id };
     }
 
-    const start = startDate || from;
-    const end = endDate || to;
+    const { start, end } = resolveDateRange({ startDate, endDate, from, to });
 
     if (start || end) {
       where.created_at = {};
