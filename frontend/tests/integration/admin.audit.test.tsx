@@ -221,12 +221,16 @@ describe('Jejak Audit (Fase 5)', () => {
     await screen.findByText('Enroll Student');
 
     await user.selectOptions(screen.getByLabelText('Tipe aksi'), 'ENROLL_STUDENT');
+    await user.type(screen.getByLabelText('Dari tanggal'), '2026-11-01');
+    await user.type(screen.getByLabelText('Sampai tanggal'), '2026-11-30');
     await waitFor(() => expect(screen.getByRole('button', { name: /ekspor csv/i })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: /ekspor csv/i }));
 
     await waitFor(() => {
       expect(exportUrl).toContain('/api/admin/audit-logs/export');
       expect(exportUrl).toContain('action=ENROLL_STUDENT');
+      expect(exportUrl).toContain('startDate=2026-11-01');
+      expect(exportUrl).toContain('endDate=2026-11-30');
     });
     expect(screen.queryByText(/ekspor gagal/i)).not.toBeInTheDocument();
   });
