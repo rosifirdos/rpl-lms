@@ -102,6 +102,7 @@ export default function ProfilePage() {
         }
       : undefined,
   });
+  const bioValue = biodataForm.watch('bio') ?? '';
 
   const updateProfileMutation = useMutation({
     mutationFn: (payload: BiodataFormValues) =>
@@ -437,15 +438,23 @@ export default function ProfilePage() {
               <textarea
                 id="input-bio"
                 rows={3}
+                maxLength={500}
                 placeholder="Ceritakan singkat tentang Anda (maks. 500 karakter)"
                 className="w-full px-3 py-2.5 rounded-lg bg-surface-container border border-outline-variant/30 text-on-surface focus:outline-none focus:ring-1 focus:ring-primary font-body-md resize-none"
                 {...biodataForm.register('bio')}
               />
-              {biodataForm.formState.errors.bio && (
-                <p role="alert" className="text-error font-body-sm text-body-sm mt-1">
-                  {biodataForm.formState.errors.bio.message}
+              <div className="mt-1 flex items-start justify-between gap-3">
+                {biodataForm.formState.errors.bio ? (
+                  <p role="alert" className="text-error font-body-sm text-body-sm">
+                    {biodataForm.formState.errors.bio.message}
+                  </p>
+                ) : (
+                  <span aria-hidden="true" />
+                )}
+                <p className={`text-[11px] tabular-nums text-right shrink-0 ${bioValue.length >= 500 ? 'text-error font-semibold' : 'text-outline'}`}>
+                  {bioValue.length}/500 karakter
                 </p>
-              )}
+              </div>
             </div>
           </div>
 
