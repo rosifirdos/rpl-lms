@@ -3,8 +3,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { z } from 'zod';
 
 import AppShell from '../../components/AppShell';
+import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog';
 import { Alert, Button, ConfirmDialog, Input, Skeleton } from '../../components/ui';
 import { useLegacyNavigate } from '../../routes/legacy';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { DEFAULT_UPLOAD_POLICY } from '../../services/endpoints/config';
 import { HttpApiError } from '../../types/api';
 import { toIsoOffset } from '../../lib/format';
@@ -28,6 +30,26 @@ const assignmentSchema = z.object({
 });
 
 type FieldErrors = Partial<Record<'title' | 'instructions' | 'weight_percentage' | 'due_date' | 'file', string>>;
+
+/** Snapshot nilai awal untuk mendeteksi perubahan yang belum disimpan. */
+interface AssignmentSnapshot {
+  title: string;
+  instructions: string;
+  weight: string;
+  dueDate: string;
+  allowLate: boolean;
+  isPublished: boolean;
+}
+
+/** Snapshot form kosong ("Buat Tugas Baru") sebagai pembanding awal. */
+const BLANK_SNAPSHOT: AssignmentSnapshot = {
+  title: '',
+  instructions: '',
+  weight: '',
+  dueDate: '',
+  allowLate: false,
+  isPublished: true,
+};
 
 function toDatetimeLocal(value: string | undefined): string {
   if (!value) return '';
@@ -65,22 +87,48 @@ export default function AssignmentFormPage() {
   const [confirmEditOpen, setConfirmEditOpen] = useState(false);
   const [pendingPublish, setPendingPublish] = useState<boolean | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [initial, setInitial] = useState<AssignmentSnapshot | null>(
+    isEdit ? null : BLANK_SNAPSHOT
+  );
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (!isEdit || !detailQuery.data?.assignment) return;
     const data = detailQuery.data.assignment;
-    setTitle(data.title);
-    setInstructions(data.instructions ?? '');
-    setWeight(String(data.weight_percentage));
-    setDueDate(toDatetimeLocal(data.due_date));
-    setAllowLate(data.allow_late);
-    setAssignmentIsPublished(data.is_published);
+    const snapshot: AssignmentSnapshot = {
+      title: data.title,
+      instructions: data.instructions ?? '',
+      weight: String(data.weight_percentage),
+      dueDate: toDatetimeLocal(data.due_date),
+      allowLate: data.allow_late,
+      isPublished: data.is_published,
+    };
+    setTitle(snapshot.title);
+    setInstructions(snapshot.instructions);
+    setWeight(snapshot.weight);
+    setDueDate(snapshot.dueDate);
+    setAllowLate(snapshot.allowLate);
+    setAssignmentIsPublished(snapshot.isPublished);
+    setInitial(snapshot);
     setExistingFileName(data.soal?.original_name ?? '');
   }, [isEdit, detailQuery.data?.assignment]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  // Deteksi perubahan yang belum disimpan terhadap snapshot awal.
+  const isDirty =
+    initial !== null &&
+    (title !== initial.title ||
+      instructions !== initial.instructions ||
+      weight !== initial.weight ||
+      dueDate !== initial.dueDate ||
+      allowLate !== initial.allowLate ||
+      assignmentIsPublished !== initial.isPublished ||
+      file !== null ||
+      replaceFile);
+
+  const unsavedGuard = useUnsavedChanges({ when: isDirty });
 
   const selectFile = (selected: File | null) => {
     setFieldErrors((current) => ({ ...current, file: undefined }));
@@ -217,7 +265,7 @@ export default function AssignmentFormPage() {
       <div className="w-full max-w-3xl mx-auto py-space-md flex flex-col gap-space-md">
         <NoticeStack notices={notices.notices} onDismiss={notices.dismiss} />
         <nav aria-label="Navigasi tugas">
-          <button type="button" onClick={() => navigate(isEdit ? `/classes/${classId}/assignments/${assignmentId}` : `/classes/${classId}/assignments`)} className="inline-flex items-center gap-1.5 text-primary hover:underline">
+          <button type="button" onClick={() => unsavedGuard.requestNavigation(isEdit ? `/classes/${classId}/assignments/${assignmentId}` : `/classes/${classId}/assignments`)} className="inline-flex items-center gap-1.5 text-primary hover:underline">
             <span className="material-symbols-outlined text-[18px]">arrow_back</span>
             {isEdit ? 'Kembali ke Detail Tugas' : 'Kembali ke Daftar Tugas'}
           </button>
@@ -255,7 +303,7 @@ export default function AssignmentFormPage() {
                 variant="text"
                 size="sm"
                 onClick={() =>
-                  navigate(`/classes/${classId}/assignments/${assignmentId}`)
+                  unsavedGuard.requestNavigation(`/classes/${classId}/assignments/${assignmentId}`)
                 }
               >
                 Kembali ke Detail Tugas
@@ -418,6 +466,11 @@ export default function AssignmentFormPage() {
           loading={pending}
           onConfirm={() => { setConfirmEditOpen(false); if (pendingPublish !== null) performSubmit(pendingPublish); }}
           onCancel={() => { setConfirmEditOpen(false); setPendingPublish(null); }}
+        />
+
+        <UnsavedChangesDialog
+          guard={unsavedGuard}
+          description="Anda memiliki perubahan tugas yang belum disimpan. Yakin ingin meninggalkan halaman ini?"
         />
       </div>
     </AppShell>

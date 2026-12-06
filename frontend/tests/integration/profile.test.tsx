@@ -43,6 +43,13 @@ function renderProfile() {
   );
 }
 
+/** Dispatch `beforeunload` dan kembalikan event untuk inspeksi. */
+function fireBeforeUnload(): Event {
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  return event;
+}
+
 beforeEach(() => {
   // QueryClient singleton level modul — bersihkan cache antar test agar
   // ['profile'] tidak memakai data test sebelumnya.
@@ -162,6 +169,45 @@ describe('Halaman Profil — update biodata', () => {
 
     await user.type(bioInput, 'Halo');
     expect(screen.getByText('4/500 karakter')).toBeInTheDocument();
+  });
+});
+
+describe('Halaman Profil — peringatan perubahan belum disimpan', () => {
+  it('mencegah unload saat biodata diubah dan bersih lagi setelah disimpan', async () => {
+    server.use(
+      http.put(`${API}/profile`, async () =>
+        HttpResponse.json({
+          success: true,
+          message: 'Profil berhasil diperbarui',
+          data: {
+            id: 'u-1',
+            username: 'dimas.arya',
+            email: 'dimas.arya@kampus.ac.id',
+            status: 'ACTIVE',
+            role: 'mahasiswa',
+            profile: { full_name: 'Dimas Arya Pratama', phone: null, bio: null, avatar_file: null },
+            mahasiswa: { nim: '22670014', prodi: 'Teknik Informatika', angkatan: 2022 },
+            dosen: null,
+          },
+        })
+      )
+    );
+
+    renderProfile();
+    const user = userEvent.setup();
+    const nameInput = await screen.findByLabelText(/nama lengkap/i);
+
+    // Form belum diubah → tidak ada peringatan.
+    expect(fireBeforeUnload().defaultPrevented).toBe(false);
+
+    await user.type(nameInput, ' Edit');
+    await waitFor(() => expect(fireBeforeUnload().defaultPrevented).toBe(true));
+
+    await user.click(screen.getByRole('button', { name: /simpan perubahan biodata/i }));
+    expect(await screen.findByText(/biodata berhasil disimpan/i)).toBeInTheDocument();
+
+    // Setelah simpan sukses, form kembali bersih → peringatan nonaktif.
+    await waitFor(() => expect(fireBeforeUnload().defaultPrevented).toBe(false));
   });
 });
 

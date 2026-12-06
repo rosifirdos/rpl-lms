@@ -19,8 +19,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import AppShell from '../../components/AppShell';
+import { UnsavedChangesDialog } from '../../components/UnsavedChangesDialog';
 import { useLegacyNavigate } from '../../routes/legacy';
 import { Button, Input, Alert, Skeleton } from '../../components/ui';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { useAuth } from '../../providers/AuthProvider';
 import { useAuthStore } from '../../stores/authStore';
 import { profileApi } from '../../services/endpoints/profile';
@@ -112,6 +114,10 @@ export default function ProfilePage() {
   });
   const bioValue = biodataForm.watch('bio') ?? '';
 
+  // Guard perubahan biodata yang belum disimpan: sebelum unload dan saat
+  // berpindah lewat tautan internal (dialog konfirmasi).
+  const unsavedGuard = useUnsavedChanges({ when: biodataForm.formState.isDirty });
+
   const updateProfileMutation = useMutation({
     mutationFn: (payload: BiodataFormValues) =>
       profileApi.updateProfile({
@@ -122,6 +128,12 @@ export default function ProfilePage() {
     onSuccess: (updated) => {
       syncUser(updated);
       invalidateProfileCache();
+      // Nilai form kembali bersih → guard perubahan belum disimpan nonaktif.
+      biodataForm.reset({
+        full_name: updated.profile?.full_name || '',
+        phone: updated.profile?.phone || '',
+        bio: updated.profile?.bio || '',
+      });
       setBiodataNotice('Biodata berhasil disimpan.');
     },
     onError: (error) => {
@@ -585,6 +597,11 @@ export default function ProfilePage() {
           </div>
         </form>
       )}
+
+      <UnsavedChangesDialog
+        guard={unsavedGuard}
+        description="Anda memiliki perubahan biodata yang belum disimpan. Yakin ingin meninggalkan halaman ini?"
+      />
     </AppShell>
   );
 }
