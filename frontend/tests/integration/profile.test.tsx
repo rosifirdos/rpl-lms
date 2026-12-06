@@ -152,6 +152,17 @@ describe('Halaman Profil — update biodata', () => {
     expect(await screen.findByText(/nama lengkap minimal 2 karakter/i)).toBeInTheDocument();
     expect(putCalls).toBe(0);
   });
+
+  it('penghitung karakter bio bertambah mengikuti input', async () => {
+    renderProfile();
+    const user = userEvent.setup();
+
+    const bioInput = await screen.findByLabelText(/bio \/ informasi singkat/i);
+    expect(screen.getByText('0/500 karakter')).toBeInTheDocument();
+
+    await user.type(bioInput, 'Halo');
+    expect(screen.getByText('4/500 karakter')).toBeInTheDocument();
+  });
 });
 
 describe('Halaman Profil — avatar', () => {

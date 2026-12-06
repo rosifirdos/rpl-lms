@@ -38,6 +38,9 @@ import type { BackendUser } from '../../types/auth';
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const AVATAR_ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png'];
 
+/** Batas karakter bio — selaras dengan biodataSchema (max 500). */
+const BIO_MAX_LENGTH = 500;
+
 function getInitials(name: string): string {
   return name
     .split(' ')
@@ -107,6 +110,7 @@ export default function ProfilePage() {
         }
       : undefined,
   });
+  const bioValue = biodataForm.watch('bio') ?? '';
 
   const updateProfileMutation = useMutation({
     mutationFn: (payload: BiodataFormValues) =>
@@ -442,15 +446,31 @@ export default function ProfilePage() {
               <textarea
                 id="input-bio"
                 rows={3}
-                placeholder="Ceritakan singkat tentang Anda (maks. 500 karakter)"
+                maxLength={BIO_MAX_LENGTH}
+                aria-describedby="input-bio-counter"
+                placeholder={`Ceritakan singkat tentang Anda (maks. ${BIO_MAX_LENGTH} karakter)`}
                 className="w-full px-3 py-2.5 rounded-lg bg-surface-container border border-outline-variant/30 text-on-surface focus:outline-none focus:ring-1 focus:ring-primary font-body-md resize-none"
                 {...biodataForm.register('bio')}
               />
-              {biodataForm.formState.errors.bio && (
-                <p role="alert" className="text-error font-body-sm text-body-sm mt-1">
-                  {biodataForm.formState.errors.bio.message}
+              <div className="mt-1 flex items-start justify-between gap-3">
+                {biodataForm.formState.errors.bio ? (
+                  <p role="alert" className="text-error font-body-sm text-body-sm">
+                    {biodataForm.formState.errors.bio.message}
+                  </p>
+                ) : (
+                  <span aria-hidden="true" />
+                )}
+                <p
+                  id="input-bio-counter"
+                  className={`text-[11px] tabular-nums text-right shrink-0 ${
+                    bioValue.length >= BIO_MAX_LENGTH
+                      ? 'text-tertiary font-semibold'
+                      : 'text-outline'
+                  }`}
+                >
+                  {bioValue.length}/{BIO_MAX_LENGTH} karakter
                 </p>
-              )}
+              </div>
             </div>
           </div>
 
