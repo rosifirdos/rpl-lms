@@ -262,7 +262,7 @@ export default function JejakAudit({ onNavigate }: JejakAuditProps) {
             Filter &amp; Penelusuran Log
           </h2>
           <span className="font-caption text-caption text-on-surface-variant">
-            Waktu ditampilkan dengan zona perangkat Anda
+            Filter tanggal memakai WIB (UTC+07:00) • Waktu tabel mengikuti zona perangkat
           </span>
         </div>
 
@@ -272,6 +272,7 @@ export default function JejakAudit({ onNavigate }: JejakAuditProps) {
             label="Dari tanggal"
             value={startDate}
             max={endDate || undefined}
+            helperText="WIB (UTC+07:00), mulai 00:00"
             onChange={(e) => {
               setStartDate(e.target.value);
               setPage(1);
@@ -282,6 +283,7 @@ export default function JejakAudit({ onNavigate }: JejakAuditProps) {
             label="Sampai tanggal"
             value={endDate}
             min={startDate || undefined}
+            helperText="WIB (UTC+07:00), inklusif s.d. 23:59"
             onChange={(e) => {
               setEndDate(e.target.value);
               setPage(1);

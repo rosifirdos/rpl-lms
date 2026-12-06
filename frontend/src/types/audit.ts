@@ -42,8 +42,12 @@ export interface AuditLogListParams {
   action?: string;
   entity?: string;
   userId?: string;
+  /** Nama kanonik; diprioritaskan bila dikirim bersama alias `from`/`to`. */
   startDate?: string;
   endDate?: string;
+  /** Alias aditif untuk `startDate`/`endDate`. */
+  from?: string;
+  to?: string;
   search?: string;
   sortBy?: AuditLogSortField;
   sortOrder?: 'asc' | 'desc';

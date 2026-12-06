@@ -178,6 +178,17 @@ describe('Jejak Audit (Fase 5)', () => {
     });
   });
 
+  it('menampilkan petunjuk batas tanggal WIB pada filter', async () => {
+    renderPage();
+    await screen.findByText('Enroll Student');
+
+    expect(screen.getByText('WIB (UTC+07:00), mulai 00:00')).toBeInTheDocument();
+    expect(screen.getByText('WIB (UTC+07:00), inklusif s.d. 23:59')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Filter tanggal memakai WIB \(UTC\+07:00\)/)
+    ).toBeInTheDocument();
+  });
+
   it('memuat halaman berikutnya melalui pagination server-side', async () => {
     let requestedPage: string | null = null;
     server.use(
@@ -221,12 +232,16 @@ describe('Jejak Audit (Fase 5)', () => {
     await screen.findByText('Enroll Student');
 
     await user.selectOptions(screen.getByLabelText('Tipe aksi'), 'ENROLL_STUDENT');
+    await user.type(screen.getByLabelText('Dari tanggal'), '2026-11-01');
+    await user.type(screen.getByLabelText('Sampai tanggal'), '2026-11-30');
     await waitFor(() => expect(screen.getByRole('button', { name: /ekspor csv/i })).toBeEnabled());
     await user.click(screen.getByRole('button', { name: /ekspor csv/i }));
 
     await waitFor(() => {
       expect(exportUrl).toContain('/api/admin/audit-logs/export');
       expect(exportUrl).toContain('action=ENROLL_STUDENT');
+      expect(exportUrl).toContain('startDate=2026-11-01');
+      expect(exportUrl).toContain('endDate=2026-11-30');
     });
     expect(screen.queryByText(/ekspor gagal/i)).not.toBeInTheDocument();
   });

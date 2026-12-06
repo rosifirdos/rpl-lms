@@ -5,6 +5,7 @@ import { AppError } from '../../utils/errors.js';
 import { normalizeAuditEntity } from '../../constants/auditEntities.js';
 import { buildCsv, sanitizeFilenamePart } from '../../utils/csv.js';
 import { sanitizeAuditPayload } from '../../utils/auditSanitizer.js';
+import { parseDateRangeBoundary, resolveDateRange } from '../../utils/dateRange.js';
 
 /** Batas baris ekspor audit agar tidak membebani memori/proses (MVP 5 Fase 4). */
 export const AUDIT_LOG_EXPORT_ROW_LIMIT = 10000;
@@ -199,10 +200,24 @@ export class AuditLogService {
    * Dipusatkan agar ekspor CSV Fase 4 tidak pernah menyimpang dari perilaku
    * filter daftar audit (mis. `endDate` tanggal penuh diperlakukan inklusif).
    *
+   * `startDate`/`endDate` adalah nama kanonik; `from`/`to` diterima sebagai
+   * alias. Bila keduanya dikirim, nama kanonik yang diprioritaskan. Tanggal
+   * tanpa jam diperlakukan sebagai hari kalender WIB (Asia/Jakarta).
+   *
    * @param {object} filters filter tervalidasi
    * @returns {object} klausa Prisma
    */
-  static #buildFilterWhere({ action, entity, userId, user_id, startDate, endDate, search } = {}) {
+  static #buildFilterWhere({
+    action,
+    entity,
+    userId,
+    user_id,
+    startDate,
+    endDate,
+    from,
+    to,
+    search,
+  } = {}) {
     const where = {};
 
     if (action) {
@@ -217,17 +232,15 @@ export class AuditLogService {
       where.user_id = { equals: userId || user_id };
     }
 
-    if (startDate || endDate) {
+    const { start, end } = resolveDateRange({ startDate, endDate, from, to });
+
+    if (start || end) {
       where.created_at = {};
-      if (startDate) {
-        where.created_at.gte = new Date(startDate);
+      if (start) {
+        where.created_at.gte = parseDateRangeBoundary(start);
       }
-      if (endDate) {
-        const parsedEndDate = new Date(endDate);
-        if (typeof endDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(endDate.trim())) {
-          parsedEndDate.setUTCHours(23, 59, 59, 999);
-        }
-        where.created_at.lte = parsedEndDate;
+      if (end) {
+        where.created_at.lte = parseDateRangeBoundary(end, { endOfDay: true });
       }
     }
 
@@ -257,6 +270,8 @@ export class AuditLogService {
     user_id,
     startDate,
     endDate,
+    from,
+    to,
     search,
     sortBy = 'created_at',
     sortOrder = 'desc',
@@ -272,6 +287,8 @@ export class AuditLogService {
       user_id,
       startDate,
       endDate,
+      from,
+      to,
       search,
     });
 
@@ -333,7 +350,7 @@ export class AuditLogService {
    * disanitasi terlebih dahulu sehingga hash kata sandi atau token tidak
    * pernah ikut terekspor.
    *
-   * @param {object} filters filter tervalidasi (action, entity, userId, tanggal, search)
+   * @param {object} filters filter tervalidasi (action, entity, userId, startDate/from, endDate/to, search)
    * @param {'csv'} [format='csv'] format ekspor
    * @returns {Promise<{filename: string, csv: string}>}
    */
