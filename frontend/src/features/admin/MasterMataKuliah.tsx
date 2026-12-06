@@ -344,7 +344,7 @@ export default function MasterMataKuliah({ onNavigate }: MasterMataKuliahProps) 
                         {course.credits} SKS
                       </p>
                       {course.description && (
-                        <p className="mt-1 font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+                        <p className="mt-1 font-body-sm text-body-sm text-on-surface-variant line-clamp-2" title={course.description || undefined}>
                           {course.description}
                         </p>
                       )}
@@ -393,7 +393,7 @@ export default function MasterMataKuliah({ onNavigate }: MasterMataKuliahProps) 
                       <TD>
                         <Badge variant="primary">{course.credits} SKS</Badge>
                       </TD>
-                      <TD className="max-w-xs truncate text-on-surface-variant font-body-sm">
+                      <TD className="max-w-xs truncate text-on-surface-variant font-body-sm" title={course.description || undefined}>
                         {course.description || '—'}
                       </TD>
                       <TD>

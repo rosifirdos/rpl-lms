@@ -65,6 +65,7 @@ export default function NotificationItemRow({
               isDropdown ? 'font-label-sm text-label-sm' : 'font-title-md text-title-md',
               unread ? 'text-on-surface font-bold' : 'text-on-surface font-semibold'
             )}
+            title={notification.title || undefined}
           >
             {notification.title}
           </span>
@@ -74,6 +75,7 @@ export default function NotificationItemRow({
             'text-on-surface-variant',
             isDropdown ? 'font-caption text-caption line-clamp-2' : 'font-body-md text-body-md line-clamp-3'
           )}
+          title={notification.message || undefined}
         >
           {notification.message}
         </span>

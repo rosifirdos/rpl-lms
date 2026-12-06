@@ -218,7 +218,7 @@ export function MaterialUploadDialog({ open, onClose, onSubmit, policy, subtitle
         {file && !fileError && (
           <div className="flex items-center gap-2 rounded-lg border border-success-border bg-success-soft p-2 text-sm text-success-ink">
             <span className="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
-            <span className="font-mono truncate flex-1">{file.name}</span>
+            <span className="font-mono truncate flex-1" title={file.name || undefined}>{file.name}</span>
             <span className="text-xs">{formatFileSize(file.size)}</span>
             {!uploading && (
               <button type="button" className="text-xs underline" onClick={() => setFile(null)}>Ganti Berkas</button>

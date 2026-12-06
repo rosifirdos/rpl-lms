@@ -260,7 +260,7 @@ export default function AssignmentDetailPage() {
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <p className="font-label-lg text-label-lg text-on-surface font-medium truncate">
+                      <p className="font-label-lg text-label-lg text-on-surface font-medium truncate" title={data.soal.original_name || undefined}>
                         {data.soal.original_name}
                       </p>
                       <p className="font-body-sm text-body-sm text-on-surface-variant">

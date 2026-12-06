@@ -75,7 +75,7 @@ function RecapClassCard({ kelas, role, onOpen }: { kelas: ClassListItem; role: R
           </span>
         </div>
         <div>
-          <h3 className="font-title-lg text-title-md text-on-surface font-bold line-clamp-2">
+          <h3 className="font-title-lg text-title-md text-on-surface font-bold line-clamp-2" title={kelas.course.name || kelas.name || '—'}>
             {kelas.course.name || kelas.name || '—'}
           </h3>
           {kelas.name && kelas.name !== kelas.course.name && (

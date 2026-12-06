@@ -121,7 +121,7 @@ export function AttendanceTable({ records, summary, canManage, saving = false, o
                     )}
                   </td>
                   <td className="px-3 py-2 font-mono text-on-surface-variant">{record.recorded_at ? formatDateTime(record.recorded_at) : '—'}</td>
-                  <td className="px-3 py-2 text-on-surface-variant max-w-[200px] truncate" title={record.notes ?? ''}>{record.notes ?? '—'}</td>
+                  <td className="px-3 py-2 text-on-surface-variant max-w-[200px] truncate" title={record.notes || undefined}>{record.notes ?? '—'}</td>
                   {canManage && (
                     <td className="px-3 py-2 text-right">
                       <Button variant="text" size="sm" disabled={saving} onClick={() => setCorrecting(record)}>Koreksi</Button>

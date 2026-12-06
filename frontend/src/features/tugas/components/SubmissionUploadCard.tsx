@@ -375,7 +375,7 @@ export default function SubmissionUploadCard({
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <p className="font-label-lg text-label-lg text-on-surface font-medium truncate">
+                      <p className="font-label-lg text-label-lg text-on-surface font-medium truncate" title={selectedFile.name || undefined}>
                         {selectedFile.name}
                       </p>
                       <p className="font-body-sm text-body-sm text-on-surface-variant">

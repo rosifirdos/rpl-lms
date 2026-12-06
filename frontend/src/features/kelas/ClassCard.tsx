@@ -64,10 +64,13 @@ export default function ClassCard({ kelas }: ClassCardProps) {
 
       {/* Nama mata kuliah + nama kelas */}
       <div className="flex flex-col gap-0.5 min-w-0">
-        <h3 className="font-title-md text-title-md text-on-surface font-bold leading-snug line-clamp-2">
+        <h3 className="font-title-md text-title-md text-on-surface font-bold leading-snug line-clamp-2" title={(kelas.course?.name ?? kelas.name) || undefined}>
           {kelas.course?.name ?? kelas.name}
         </h3>
-        <p className="font-body-sm text-body-sm text-on-surface-variant truncate">
+        <p
+          className="font-body-sm text-body-sm text-on-surface-variant truncate"
+          title={`${kelas.name || ''} • ${kelas.course?.credits ?? 0} SKS`}
+        >
           {kelas.name} • {kelas.course?.credits ?? 0} SKS
         </p>
       </div>
@@ -77,7 +80,7 @@ export default function ClassCard({ kelas }: ClassCardProps) {
         <span className="material-symbols-outlined text-[18px] text-secondary shrink-0" aria-hidden="true">
           co_present
         </span>
-        <span className="truncate">{lecturerName ?? 'Dosen Pengampu: —'}</span>
+        <span className="truncate" title={lecturerName ?? 'Dosen Pengampu: —'}>{lecturerName ?? 'Dosen Pengampu: —'}</span>
       </p>
 
       {/* Tahun/semester + jumlah pertemuan + CTA */}

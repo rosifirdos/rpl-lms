@@ -54,7 +54,7 @@ export default function MeetingTimeline({ classId, meetings, canManage, onEdit }
             {/* Judul + badge */}
             <div className="flex flex-col gap-1 flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-space-xs">
-                <h3 className="font-title-md text-title-md text-on-surface font-semibold truncate">
+                <h3 className="font-title-md text-title-md text-on-surface font-semibold truncate" title={meeting.title || undefined}>
                   {meeting.title}
                 </h3>
                 <Badge variant={meetingTypeBadgeVariant(type)}>{meetingTypeLabel(type)}</Badge>
@@ -66,7 +66,7 @@ export default function MeetingTimeline({ classId, meetings, canManage, onEdit }
                 )}
               </div>
               {meeting.description && (
-                <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">
+                <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-1" title={meeting.description || undefined}>
                   {meeting.description}
                 </p>
               )}

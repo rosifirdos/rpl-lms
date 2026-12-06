@@ -174,7 +174,10 @@ function Header({
                 )}
               </div>
               <div className="hidden md:flex flex-col text-left max-w-[130px] lg:max-w-[180px] truncate">
-                <span className="font-label-md text-label-md text-on-surface leading-tight truncate">
+                <span
+                  className="font-label-md text-label-md text-on-surface leading-tight truncate"
+                  title={userName || undefined}
+                >
                   {userName}
                 </span>
                 <span className="font-caption text-caption text-on-surface-variant leading-none uppercase">
@@ -194,8 +197,8 @@ function Header({
                 className="absolute right-0 top-12 mt-space-xs w-64 rounded-xl bg-surface-container-lowest p-space-sm shadow-2xl z-50 border border-outline-variant/30 animate-fadeIn"
               >
                 <div className="px-space-sm py-space-xs mb-space-xs rounded-lg bg-surface-container-low">
-                  <p className="font-title-md text-title-md text-on-surface font-semibold truncate">{userName}</p>
-                  <p className="font-caption text-caption text-secondary truncate">{userSub}</p>
+                  <p className="font-title-md text-title-md text-on-surface font-semibold truncate" title={userName || undefined}>{userName}</p>
+                  <p className="font-caption text-caption text-secondary truncate" title={userSub || undefined}>{userSub}</p>
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <a

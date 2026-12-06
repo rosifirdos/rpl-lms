@@ -173,7 +173,7 @@ export default function AttendanceRecapPage() {
                     const alpa = s.matrix.filter((c) => c.status === 'ALPA').length;
                     return (
                       <tr key={s.student_id} className="hover:bg-surface-container-low">
-                        <td className="sticky left-0 z-10 bg-surface px-2 py-1.5 font-medium text-on-surface truncate max-w-[200px]">{s.full_name ?? '—'}</td>
+                        <td className="sticky left-0 z-10 bg-surface px-2 py-1.5 font-medium text-on-surface truncate max-w-[200px]" title={s.full_name ?? undefined}>{s.full_name ?? '—'}</td>
                         <td className="px-2 py-1.5 font-mono text-on-surface-variant">{s.nim ?? '—'}</td>
                         {meetingsShown.map((n) => {
                           const cell = s.matrix.find((c) => c.meeting_number === n);
