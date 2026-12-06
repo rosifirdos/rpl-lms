@@ -178,6 +178,17 @@ describe('Jejak Audit (Fase 5)', () => {
     });
   });
 
+  it('menampilkan petunjuk batas tanggal WIB pada filter', async () => {
+    renderPage();
+    await screen.findByText('Enroll Student');
+
+    expect(screen.getByText('WIB (UTC+07:00), mulai 00:00')).toBeInTheDocument();
+    expect(screen.getByText('WIB (UTC+07:00), inklusif s.d. 23:59')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Filter tanggal memakai WIB \(UTC\+07:00\)/)
+    ).toBeInTheDocument();
+  });
+
   it('memuat halaman berikutnya melalui pagination server-side', async () => {
     let requestedPage: string | null = null;
     server.use(

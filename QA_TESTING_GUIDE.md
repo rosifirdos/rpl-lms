@@ -394,8 +394,8 @@ Jika salah satu gagal → **hentikan sesi**, eskalasi sebagai *blocker*.
 | **AUD-02** | Filter action | `?action=LOGIN` | Semua item `action="LOGIN"` |
 | **AUD-03** | Filter entity | `?entity=users` | `entity` cocok (case-insensitive contains) |
 | **AUD-04** | Filter userId | `?userId=<uuid>` | Hanya log aktor tsb |
-| **AUD-05** | Filter tanggal | `?startDate=2026-10-01&endDate=2026-10-31` | Semua `created_at` dalam rentang; `endDate` inklusif sampai 23:59:59.999 |
-| **AUD-06** | Tanggal invalid | `?startDate=bukan-tanggal` | `400` |
+| **AUD-05** | Filter tanggal (kanonik) | `?startDate=2026-10-01&endDate=2026-10-31` | Semua `created_at` dalam rentang **WIB (UTC+07:00)**; `startDate` inklusif mulai 00:00:00.000, `endDate` inklusif sampai 23:59:59.999 |
+| **AUD-06** | Tanggal invalid | `?startDate=bukan-tanggal` atau `?from=bukan-tanggal` | `400`; detail error menyebut format tanggal tidak valid |
 | **AUD-07** | Paginasi invalid | `?page=0`, `?limit=101` | `400` |
 | **AUD-08** | Sort tidak dikenal | `?sortBy=hacker` | `400` |
 | **AUD-09** | Sort valid | `?sortBy=action&sortOrder=asc` | Urutan membuktikan parameter dipakai |
@@ -405,6 +405,10 @@ Jika salah satu gagal → **hentikan sesi**, eskalasi sebagai *blocker*.
 | **AUD-13** | Search global | `?search=admin` | Cocok pada action/entity/username/email |
 | **AUD-14** | Immutability (rantai audit) | Bandingkan jumlah log sebelum & sesudah operasi CRUD | Jumlah bertambah; tidak ada endpoint mutasi/hapus log |
 | **AUD-15** | Audit login & logout lengkap | Login → logout | Dua entri: `LOGIN` lalu `LOGOUT` |
+| **AUD-16** | Alias `from`/`to` | `?from=2026-10-01&to=2026-10-31` | Set hasil sama dengan AUD-05 (batas hari WIB) |
+| **AUD-17** | Prioritas nama kanonik | `?startDate=2026-10-01&endDate=2026-10-31&from=2026-01-01&to=2026-01-31` | Hasil mengikuti `startDate`/`endDate`, bukan alias |
+| **AUD-18** | Rentang terbalik | `?startDate=2026-10-31&endDate=2026-10-01` (juga `from`/`to` atau campuran `startDate`+`to`) | `400`; pesan `Rentang tanggal tidak valid: tanggal awal tidak boleh melewati tanggal akhir` |
+| **AUD-19** | Ekspor menghormati tanggal | `GET /api/admin/audit-logs/export?from=2026-10-01&to=2026-10-31` | CSV hanya memuat baris dalam rentang WIB; rentang terbalik → `400` |
 
 ### 6.7 Keamanan HTTP & Rate Limit
 

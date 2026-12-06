@@ -45,7 +45,19 @@ export const auditApi = {
    * diekstrak oleh `fetchFileBlob`. Backend membatasi maksimal baris ekspor.
    */
   async fetchAuditLogsCsv(
-    params: Pick<AuditLogListParams, 'action' | 'entity' | 'userId' | 'startDate' | 'endDate' | 'search' | 'sortBy' | 'sortOrder'> = {}
+    params: Pick<
+      AuditLogListParams,
+      | 'action'
+      | 'entity'
+      | 'userId'
+      | 'startDate'
+      | 'endDate'
+      | 'from'
+      | 'to'
+      | 'search'
+      | 'sortBy'
+      | 'sortOrder'
+    > = {}
   ): Promise<{ blob: Blob; filename: string }> {
     const query = cleanParams(params as Record<string, unknown>);
     const qs = new URLSearchParams(query).toString();
