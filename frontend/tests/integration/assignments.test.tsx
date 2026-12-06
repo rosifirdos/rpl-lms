@@ -113,6 +113,13 @@ function renderAssignmentFormAt(role: Role, path: string) {
   );
 }
 
+/** Dispatch `beforeunload` dan kembalikan event untuk inspeksi. */
+function fireBeforeUnload(): Event {
+  const event = new Event('beforeunload', { cancelable: true });
+  window.dispatchEvent(event);
+  return event;
+}
+
 function mockList(role: Role) {
   const rows = role === 'mahasiswa' ? mahasiswaAssignmentRows() : dosenAssignmentRows();
   server.use(
@@ -743,5 +750,54 @@ describe('AssignmentFormPage — dosen', () => {
   it('menolak mahasiswa membuka rute form secara langsung', async () => {
     renderAssignmentFormAt('mahasiswa', `${CLASS_PATH}/meetings/mtg-1/assignments/new`);
     expect(await screen.findByRole('heading', { name: /403 — akses ditolak/i })).toBeInTheDocument();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// FORM TUGAS — PERINGATAN PERUBAHAN BELUM DISIMPAN
+// ---------------------------------------------------------------------------
+
+describe('AssignmentFormPage — peringatan perubahan belum disimpan', () => {
+  it('mencegah unload hanya setelah ada perubahan', async () => {
+    const user = userEvent.setup();
+    renderAssignmentFormAt('dosen', `${CLASS_PATH}/meetings/mtg-1/assignments/new`);
+    await screen.findByText('Buat Tugas Baru');
+
+    expect(fireBeforeUnload().defaultPrevented).toBe(false);
+
+    await user.type(screen.getByLabelText(/judul tugas/i), 'Tugas Belum Disimpan');
+    await waitFor(() => expect(fireBeforeUnload().defaultPrevented).toBe(true));
+  });
+
+  it('meminta konfirmasi saat kembali dengan perubahan lalu meninggalkan halaman', async () => {
+    const user = userEvent.setup();
+    mockList('dosen');
+    renderAssignmentFormAt('dosen', `${CLASS_PATH}/meetings/mtg-1/assignments/new`);
+    await screen.findByText('Buat Tugas Baru');
+
+    await user.type(screen.getByLabelText(/judul tugas/i), 'Draft Perubahan');
+    await user.click(screen.getByRole('button', { name: /kembali ke daftar tugas/i }));
+
+    const dialog = await screen.findByRole('dialog', { name: /perubahan belum disimpan/i });
+    await user.click(within(dialog).getByRole('button', { name: /ya, tinggalkan/i }));
+
+    expect(await screen.findByRole('heading', { name: /daftar tugas/i })).toBeInTheDocument();
+  });
+
+  it('dialog konfirmasi dapat dibatalkan (tetap di form)', async () => {
+    const user = userEvent.setup();
+    renderAssignmentFormAt('dosen', `${CLASS_PATH}/meetings/mtg-1/assignments/new`);
+    await screen.findByText('Buat Tugas Baru');
+
+    await user.type(screen.getByLabelText(/judul tugas/i), 'Draft Tetap');
+    await user.click(screen.getByRole('button', { name: /kembali ke daftar tugas/i }));
+
+    const dialog = await screen.findByRole('dialog', { name: /perubahan belum disimpan/i });
+    await user.click(within(dialog).getByRole('button', { name: /tetap di sini/i }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: /perubahan belum disimpan/i })).not.toBeInTheDocument()
+    );
+    expect(screen.getByText('Buat Tugas Baru')).toBeInTheDocument();
   });
 });
