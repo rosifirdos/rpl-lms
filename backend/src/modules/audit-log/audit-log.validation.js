@@ -31,6 +31,18 @@ export const auditLogQuerySchema = {
       .refine((val) => !val || !isNaN(Date.parse(val)), {
         message: 'Format endDate harus tanggal yang valid',
       }),
+    from: z
+      .string()
+      .optional()
+      .refine((val) => !val || !isNaN(Date.parse(val)), {
+        message: 'Format from harus tanggal yang valid',
+      }),
+    to: z
+      .string()
+      .optional()
+      .refine((val) => !val || !isNaN(Date.parse(val)), {
+        message: 'Format to harus tanggal yang valid',
+      }),
     search: z.string().trim().optional(),
     sortBy: z.enum(['created_at', 'waktu', 'action', 'entity']).optional().default('created_at'),
     sortOrder: z.enum(['asc', 'desc', 'ASC', 'DESC']).optional().default('desc'),
@@ -69,6 +81,18 @@ export const auditLogExportQuerySchema = {
       .optional()
       .refine((val) => !val || !isNaN(Date.parse(val)), {
         message: 'Format endDate harus tanggal yang valid',
+      }),
+    from: z
+      .string()
+      .optional()
+      .refine((val) => !val || !isNaN(Date.parse(val)), {
+        message: 'Format from harus tanggal yang valid',
+      }),
+    to: z
+      .string()
+      .optional()
+      .refine((val) => !val || !isNaN(Date.parse(val)), {
+        message: 'Format to harus tanggal yang valid',
       }),
     search: z.string().trim().optional(),
     sortBy: z.enum(['created_at', 'waktu', 'action', 'entity']).optional().default('created_at'),

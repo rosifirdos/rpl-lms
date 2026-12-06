@@ -3428,6 +3428,12 @@ paths:
     get:
       tags: [Audit Logs]
       summary: Mengambil daftar rekaman jejak audit sistem
+      description: |
+        Mendukung filter aksi, entitas, pengguna, pencarian, dan rentang tanggal.
+        `startDate`/`endDate` adalah nama kanonik; `from`/`to` adalah alias dan
+        diabaikan bila nama kanonik dikirim. Tanggal tanpa jam (`YYYY-MM-DD`)
+        diperlakukan sebagai hari kalender WIB (Asia/Jakarta, UTC+07:00), dengan
+        `endDate` inklusif sampai `23:59:59.999`.
       security:
         - bearerAuth: []
       parameters:
@@ -3440,8 +3446,36 @@ paths:
           name: entity
           schema: { type: string }
         - in: query
+          name: userId
+          schema: { type: string, format: uuid }
+        - in: query
           name: user_id
           schema: { type: string, format: uuid }
+        - in: query
+          name: startDate
+          description: Awal rentang (inklusif); tanggal tanpa jam = 00:00:00 WIB. Diprioritaskan atas `from`.
+          schema: { type: string, format: date-time }
+        - in: query
+          name: endDate
+          description: Akhir rentang (inklusif); tanggal tanpa jam = 23:59:59.999 WIB. Diprioritaskan atas `to`.
+          schema: { type: string, format: date-time }
+        - in: query
+          name: from
+          description: Alias untuk `startDate`.
+          schema: { type: string, format: date-time }
+        - in: query
+          name: to
+          description: Alias untuk `endDate`.
+          schema: { type: string, format: date-time }
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: sortBy
+          schema: { type: string, enum: [created_at, waktu, action, entity], default: created_at }
+        - in: query
+          name: sortOrder
+          schema: { type: string, enum: [asc, desc], default: desc }
       responses:
         '200':
           description: Rekaman audit log
@@ -3499,9 +3533,19 @@ paths:
           schema: { type: string, format: uuid }
         - in: query
           name: startDate
+          description: Awal rentang (inklusif); tanggal tanpa jam = 00:00:00 WIB. Diprioritaskan atas `from`.
           schema: { type: string, format: date-time }
         - in: query
           name: endDate
+          description: Akhir rentang (inklusif); tanggal tanpa jam = 23:59:59.999 WIB. Diprioritaskan atas `to`.
+          schema: { type: string, format: date-time }
+        - in: query
+          name: from
+          description: Alias untuk `startDate`.
+          schema: { type: string, format: date-time }
+        - in: query
+          name: to
+          description: Alias untuk `endDate`.
           schema: { type: string, format: date-time }
         - in: query
           name: search
