@@ -15,7 +15,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../providers/AuthProvider';
 import { loginSchema, type LoginFormValues } from '../../lib/validation';
 import { Button } from '../../components/ui';
@@ -101,6 +101,20 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-screen bg-background flex items-center justify-center p-gutter">
+      {/* Tombol kembali ke landing page (halaman publik) */}
+      <div className="absolute top-space-md left-gutter">
+        <Link
+          to="/"
+          aria-label="Kembali ke halaman utama"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-outline-variant/40 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-sm text-label-sm"
+        >
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            arrow_back
+          </span>
+          <span>Kembali</span>
+        </Link>
+      </div>
+
       {/* Pengalih tema untuk halaman standalone (tanpa AppShell/Header) */}
       <div className="absolute top-space-md right-gutter">
         <ThemeToggle variant="labeled" />
