@@ -195,7 +195,9 @@ export default function AppShell({
           tabIndex={-1}
           className="w-full pt-16 px-gutter bg-background min-h-screen focus:outline-none"
         >
-          <div className="flex flex-col w-full pb-space-xl">
+          {/* pt-space-lg memberi jarak vertikal antara header tetap (h-16) dan
+              komponen pertama tiap halaman agar tidak menempel ke header. */}
+          <div className="flex flex-col w-full pt-space-lg pb-space-xl">
             {children}
           </div>
         </main>
