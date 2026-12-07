@@ -11,6 +11,7 @@
  */
 
 import { CLASS_MOCKUP, STEP_ITEMS } from '../landingContent';
+import { Reveal } from './Reveal';
 
 export function StepsSection() {
   return (
@@ -29,53 +30,55 @@ export function StepsSection() {
 
       <div className="relative mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:py-24">
         {/* Kolom kiri — mockup kartu gelap */}
-        <div className="mx-auto w-full max-w-md rounded-3xl bg-landing-obsidian p-7 text-white shadow-2xl shadow-landing-ink/30">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-medium">
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                {CLASS_MOCKUP.selectorIcon}
+        <Reveal direction="left" className="mx-auto w-full max-w-md">
+          <div className="rounded-3xl bg-landing-obsidian p-7 text-white shadow-2xl shadow-landing-ink/30 transition-transform duration-500 motion-safe:hover:-translate-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-medium">
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  {CLASS_MOCKUP.selectorIcon}
+                </span>
+                {CLASS_MOCKUP.selectorLabel}
               </span>
-              {CLASS_MOCKUP.selectorLabel}
-            </span>
-            <span
-              aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"
-            >
-              <span className="material-symbols-outlined text-[20px]">visibility_off</span>
-            </span>
-          </div>
-
-          <div className="mt-12">
-            <p className="text-sm text-white/70">{CLASS_MOCKUP.balanceLabel}</p>
-            <p className="mt-2 font-landing-mono text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              {CLASS_MOCKUP.balanceValue}
-            </p>
-            <p className="mt-1 text-xs text-white/60">{CLASS_MOCKUP.balanceHint}</p>
-          </div>
-
-          <div className="mt-10 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10" aria-hidden="true">
-              <span className="material-symbols-outlined text-[22px]">grid_view</span>
-            </span>
-            {CLASS_MOCKUP.actions.map((action) => (
               <span
-                key={action}
-                className="rounded-full bg-white/10 px-4 py-2 text-sm font-medium"
+                aria-hidden="true"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"
               >
-                {action}
+                <span className="material-symbols-outlined text-[20px]">visibility_off</span>
               </span>
-            ))}
-            <span
-              aria-hidden="true"
-              className="ml-auto flex h-11 w-11 items-center justify-center rounded-full bg-landing-lime text-landing-ink"
-            >
-              <span className="material-symbols-outlined text-[24px]">add</span>
-            </span>
+            </div>
+
+            <div className="mt-12">
+              <p className="text-sm text-white/70">{CLASS_MOCKUP.balanceLabel}</p>
+              <p className="mt-2 font-landing-mono text-4xl font-bold tracking-tight text-white sm:text-5xl">
+                {CLASS_MOCKUP.balanceValue}
+              </p>
+              <p className="mt-1 text-xs text-white/60">{CLASS_MOCKUP.balanceHint}</p>
+            </div>
+
+            <div className="mt-10 flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10" aria-hidden="true">
+                <span className="material-symbols-outlined text-[22px]">grid_view</span>
+              </span>
+              {CLASS_MOCKUP.actions.map((action) => (
+                <span
+                  key={action}
+                  className="rounded-full bg-white/10 px-4 py-2 text-sm font-medium"
+                >
+                  {action}
+                </span>
+              ))}
+              <span
+                aria-hidden="true"
+                className="ml-auto flex h-11 w-11 items-center justify-center rounded-full bg-landing-lime text-landing-ink"
+              >
+                <span className="material-symbols-outlined text-[24px]">add</span>
+              </span>
+            </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Kolom kanan — judul & 3 langkah */}
-        <div>
+        <Reveal direction="right" delay={120}>
           <h2 className="text-display-section text-landing-ink">
             Mulai Kelola Perkuliahan Anda dalam 3 Langkah Mudah
           </h2>
@@ -103,7 +106,7 @@ export function StepsSection() {
               </li>
             ))}
           </ol>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

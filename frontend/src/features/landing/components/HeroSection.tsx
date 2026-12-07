@@ -19,27 +19,33 @@ export function HeroSection() {
   return (
     <section
       aria-labelledby="landing-hero-title"
-      className="mx-auto w-full max-w-[1200px] px-4 pb-14 pt-8 sm:px-6 lg:px-8 lg:pb-20 lg:pt-14"
+      className="relative mx-auto w-full max-w-[1200px] px-4 pb-14 pt-8 sm:px-6 lg:px-8 lg:pb-20 lg:pt-14"
     >
+      {/* Gumpalan gradasi latar yang bergerak pelan — dekoratif. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <span className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-landing-lime/20 blur-3xl motion-safe:animate-landing-blob" />
+        <span className="absolute right-0 top-24 h-80 w-80 rounded-full bg-landing-teal/10 blur-3xl motion-safe:animate-landing-blob [animation-delay:4s]" />
+      </div>
+
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-10">
-        {/* Kolom kiri — teks & CTA */}
-        <div className="animate-landing-fade-up flex flex-col items-start">
+        {/* Kolom kiri — teks & CTA (muncul bertahap). */}
+        <div className="flex flex-col items-start">
           <h1
             id="landing-hero-title"
-            className="text-display-landing text-landing-text"
+            className="animate-landing-fade-up text-display-landing text-landing-text"
           >
             Pembelajaran Kampus Terstruktur,{' '}
             <span className="text-landing-forest-soft">Lebih Cerdas</span>
           </h1>
 
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-landing-text-muted sm:text-lg">
+          <p className="mt-5 max-w-xl animate-landing-fade-up text-base leading-relaxed text-landing-text-muted [animation-delay:100ms] sm:text-lg">
             Platform e-learning terpadu untuk materi terproteksi, presensi digital,
             tugas, kuis ber-timer server, serta gatekeeping UTS/UAS berbasis
             kehadiran.
           </p>
 
           {/* Grup CTA */}
-          <div className="mt-8 flex w-full flex-col items-stretch gap-4 sm:w-auto sm:flex-row sm:items-center">
+          <div className="mt-8 flex w-full animate-landing-fade-up flex-col items-stretch gap-4 [animation-delay:200ms] sm:w-auto sm:flex-row sm:items-center">
             <LandingLinkButton
               to="/login"
               variant="primary"
@@ -66,10 +72,10 @@ export function HeroSection() {
           </div>
 
           {/* Divider tipis */}
-          <hr className="mt-8 w-full max-w-xl border-landing-hairline" />
+          <hr className="mt-8 w-full max-w-xl animate-landing-fade-up border-landing-hairline [animation-delay:300ms]" />
 
           {/* Dua baris pill tag kategori */}
-          <div className="mt-5 flex flex-col gap-2.5">
+          <div className="mt-5 flex animate-landing-fade-up flex-col gap-2.5 [animation-delay:360ms]">
             {HERO_TAG_ROWS.map((row, rowIndex) => (
               <ul key={rowIndex} className="flex flex-wrap gap-2.5">
                 {row.map((tag) => (

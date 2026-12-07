@@ -45,7 +45,8 @@ export function LandingLinkButton({
   children,
 }: LandingLinkButtonProps) {
   const classes = cn(
-    'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors',
+    'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[color,background-color,border-color,box-shadow,transform] duration-200',
+    'motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest',
     variantClasses[variant],
     className
