@@ -10,21 +10,37 @@
  *   (kata sandi berhasil diatur ulang).
  * - Setelah sukses: kembali ke halaman asal (`location.state.from`) atau
  *   `/dashboard` — dasbor merender komponen sesuai peran sesi.
+ *
+ * Tampilan mengikuti bahasa visual landing page publik (`/`):
+ * - Kanvas `landing-canvas` hangat dengan gumpalan gradasi lime/teal.
+ * - Header brand geometrik + pengalih tema bergaya landing.
+ * - Kolom kiri bernuansa hero, kolom kanan kartu form bertepi tipis.
+ * - Aksen lime untuk CTA utama dan token `landing-*` agar selaras dengan
+ *   navbar, hero, dan footer landing — termasuk di mode gelap.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../providers/AuthProvider';
 import { loginSchema, type LoginFormValues } from '../../lib/validation';
-import { Button } from '../../components/ui';
-import { Input } from '../../components/ui';
-import { Alert } from '../../components/ui';
 import { HttpApiError } from '../../types/api';
-import ThemeToggle from '../../components/ThemeToggle';
+import { cn } from '../../utils/cn';
+import { BrandMark, LandingThemeToggle } from '../landing/components/LandingNavbar';
+import { HERO_TAG_ROWS } from '../landing/landingContent';
 
 const REMEMBER_IDENTIFIER_KEY = 'elearning.identifier';
+
+/** Kelas dasar input bergaya kanvas landing. */
+const FIELD_BASE =
+  'h-12 w-full rounded-xl border bg-landing-canvas px-3.5 font-landing text-sm text-landing-text placeholder:text-landing-text-muted/60 transition-colors focus:outline-2 focus:outline-offset-0 focus:outline-landing-forest disabled:opacity-50';
+
+const LABEL_CLASSES = 'text-[13px] font-semibold text-landing-text-muted';
+
+/** Kotak notifikasi netral/sukses di atas form. */
+const NOTICE_CLASSES =
+  'flex items-start gap-2.5 rounded-xl border border-landing-lime/40 bg-landing-lime/10 px-3.5 py-3 text-sm text-landing-text';
 
 export default function LoginPage() {
   const { login, status } = useAuth();
@@ -34,6 +50,8 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [formError, setFormError] = useState('');
+  const identifierId = useId();
+  const passwordId = useId();
 
   const from = (location.state as { from?: string } | null)?.from;
   const expired = searchParams.get('expired') === '1';
@@ -100,119 +118,261 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-background flex items-center justify-center p-gutter">
-      {/* Tombol kembali ke landing page (halaman publik) */}
-      <div className="absolute top-space-md left-gutter">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-landing-canvas font-landing text-landing-text">
+      {/* Gumpalan gradasi latar — dekoratif, senada dengan hero landing. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
+        <span className="absolute -left-28 top-0 h-80 w-80 rounded-full bg-landing-lime/20 blur-3xl motion-safe:animate-landing-blob" />
+        <span className="absolute -right-16 top-1/3 h-96 w-96 rounded-full bg-landing-teal/10 blur-3xl motion-safe:animate-landing-blob [animation-delay:4s]" />
+      </div>
+
+      {/* Header minimal: brand + pengalih tema (gaya navbar landing). */}
+      <header className="relative z-10 mx-auto flex w-full max-w-[1200px] items-center justify-between gap-space-sm px-4 py-4 sm:px-6 lg:px-8">
         <Link
           to="/"
-          aria-label="Kembali ke halaman utama"
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-outline-variant/40 bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-sm text-label-sm"
+          className="flex min-h-[44px] items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest"
+          aria-label="E-Learning Kampus — kembali ke halaman utama"
         >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            arrow_back
+          <BrandMark />
+          <span className="flex flex-col leading-tight">
+            <span className="text-[15px] font-bold tracking-tight text-landing-text">
+              E-Learning Kampus
+            </span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-landing-forest-soft">
+              RPL 2026
+            </span>
           </span>
-          <span>Kembali</span>
         </Link>
-      </div>
 
-      {/* Pengalih tema untuk halaman standalone (tanpa AppShell/Header) */}
-      <div className="absolute top-space-md right-gutter">
-        <ThemeToggle variant="labeled" />
-      </div>
+        <LandingThemeToggle />
+      </header>
 
-      <div className="w-full max-w-md bg-surface-container-low rounded-2xl shadow-xl border border-outline-variant/20 p-space-xl">
-        <div className="text-center mb-space-xl">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-primary-container flex items-center justify-center">
-            <span className="material-symbols-outlined text-3xl text-on-primary-container">school</span>
-          </div>
-          <h1 className="font-headline-lg text-headline-lg text-on-surface font-bold">Masuk ke E-Learning Kampus</h1>
-          <p className="font-body-md text-body-md text-on-surface-variant mt-2">Sistem Pembelajaran Daring</p>
-        </div>
+      <main className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-1 items-center px-4 pb-12 pt-4 sm:px-6 lg:px-8">
+        <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          {/* Kolom kiri — sapaan & ringkasan, hanya di layar lebar. */}
+          <div className="hidden flex-col items-start lg:flex">
+            <p className="inline-flex items-center rounded-full border border-landing-hairline px-3.5 py-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-landing-text-muted">
+              Sistem Pembelajaran Daring
+            </p>
 
-        {expired && (
-          <Alert variant="warning" className="mb-space-md">
-            Sesi Anda telah berakhir. Silakan masuk kembali untuk melanjutkan.
-          </Alert>
-        )}
-        {resetSuccess && (
-          <Alert variant="success" className="mb-space-md">
-            Kata sandi berhasil diatur ulang. Silakan masuk dengan kata sandi baru Anda.
-          </Alert>
-        )}
-        {passwordChanged && (
-          <Alert variant="success" className="mb-space-md">
-            Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru Anda.
-          </Alert>
-        )}
+            <h1 className="mt-5 text-display-landing text-landing-text">
+              Selamat datang kembali di{' '}
+              <span className="text-landing-forest-soft">
+                <span className="whitespace-nowrap">E-Learning</span> Kampus
+              </span>
+            </h1>
 
-        {formError && (
-          <div
-            className="mb-4 p-3 rounded-lg bg-error-container text-on-error-container font-body-sm text-body-sm flex items-start gap-2"
-            role="alert"
-          >
-            <span className="material-symbols-outlined mt-0.5">error</span>
-            <span>{formError}</span>
-          </div>
-        )}
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-landing-text-muted">
+              Masuk untuk melanjutkan 16 pertemuan terstruktur, materi terproteksi,
+              presensi digital, tugas, kuis ber-timer, serta gatekeeping UTS/UAS
+              berbasis kehadiran.
+            </p>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-space-md" noValidate>
-          <Input
-            label="Username / Email / NIM / NIDN / NIP"
-            placeholder="cth: dimas.arya atau email kampus"
-            autoComplete="username"
-            error={errors.identifier?.message}
-            {...register('identifier')}
-          />
+            <div className="mt-7 flex flex-col gap-2.5">
+              {HERO_TAG_ROWS.map((row, rowIndex) => (
+                <ul key={rowIndex} className="flex flex-wrap gap-2.5">
+                  {row.map((tag) => (
+                    <li
+                      key={tag}
+                      className="inline-flex items-center rounded-full border border-landing-muted/40 px-3.5 py-1 text-[12px] font-medium text-landing-text-muted"
+                    >
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
 
-          <Input
-            label="Kata Sandi"
-            type={showPassword ? 'text' : 'password'}
-            placeholder="Masukkan kata sandi"
-            autoComplete="current-password"
-            error={errors.password?.message}
-            trailing={
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-                className="p-1.5 rounded-full text-on-surface-variant hover:text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
+            <hr className="mt-8 w-full max-w-xl border-landing-hairline" />
+
+            <p className="mt-5 flex items-center gap-2 text-sm text-landing-text-muted">
+              <span
+                className="material-symbols-outlined text-[18px] text-landing-forest-soft"
+                aria-hidden="true"
               >
-                <span className="material-symbols-outlined text-[20px]">
-                  {showPassword ? 'visibility_off' : 'visibility'}
+                verified_user
+              </span>
+              Akses aman untuk Admin, Dosen, dan Mahasiswa.
+            </p>
+          </div>
+
+          {/* Kolom kanan — kartu form masuk. */}
+          <div className="w-full">
+            <div className="mx-auto w-full max-w-md rounded-3xl border border-landing-hairline bg-landing-surface p-6 shadow-xl sm:p-8">
+              <div className="mb-6">
+                <span
+                  aria-hidden="true"
+                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-landing-forest text-landing-lime"
+                >
+                  <span className="material-symbols-outlined text-[26px]">school</span>
                 </span>
-              </button>
-            }
-            {...register('password')}
-          />
+                <h2 className="mt-4 text-2xl font-bold tracking-tight text-landing-text">
+                  Masuk ke akun Anda
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-landing-text-muted">
+                  Gunakan username, email kampus, NIM, NIDN, atau NIP yang terdaftar.
+                </p>
+              </div>
 
-          <label className="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant select-none cursor-pointer">
-            <input
-              type="checkbox"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-              className="w-4 h-4 rounded border-outline-variant accent-[rgb(var(--primary))]"
-            />
-            Ingat saya di perangkat ini
-          </label>
+              {expired && (
+                <div role="status" className={cn(NOTICE_CLASSES, 'mb-4')}>
+                  <span
+                    className="material-symbols-outlined mt-0.5 text-[20px] text-landing-forest-soft"
+                    aria-hidden="true"
+                  >
+                    schedule
+                  </span>
+                  <span>Sesi Anda telah berakhir. Silakan masuk kembali untuk melanjutkan.</span>
+                </div>
+              )}
+              {resetSuccess && (
+                <div role="status" className={cn(NOTICE_CLASSES, 'mb-4')}>
+                  <span
+                    className="material-symbols-outlined mt-0.5 text-[20px] text-landing-forest-soft"
+                    aria-hidden="true"
+                  >
+                    check_circle
+                  </span>
+                  <span>
+                    Kata sandi berhasil diatur ulang. Silakan masuk dengan kata sandi baru Anda.
+                  </span>
+                </div>
+              )}
+              {passwordChanged && (
+                <div role="status" className={cn(NOTICE_CLASSES, 'mb-4')}>
+                  <span
+                    className="material-symbols-outlined mt-0.5 text-[20px] text-landing-forest-soft"
+                    aria-hidden="true"
+                  >
+                    check_circle
+                  </span>
+                  <span>
+                    Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru Anda.
+                  </span>
+                </div>
+              )}
 
-          <Button type="submit" fullWidth size="lg" loading={isSubmitting} className="mt-2">
-            {isSubmitting ? 'Memproses…' : 'Masuk'}
-          </Button>
-        </form>
+              {formError && (
+                <div
+                  className="mb-4 flex items-start gap-2.5 rounded-xl border border-danger-border bg-danger-soft px-3.5 py-3 text-sm text-danger-ink"
+                  role="alert"
+                >
+                  <span className="material-symbols-outlined mt-0.5 text-[20px]" aria-hidden="true">
+                    error
+                  </span>
+                  <span>{formError}</span>
+                </div>
+              )}
 
-        <div className="mt-space-lg pt-space-lg border-t border-outline-variant/20">
-          <p className="font-caption text-caption text-center text-on-surface-variant">
-            Lupa kata sandi?{' '}
-            <button
-              type="button"
-              onClick={() => navigate('/forgot-password')}
-              className="text-primary hover:underline font-semibold"
-            >
-              Pemulihan Kata Sandi
-            </button>
-          </p>
+              <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={identifierId} className={LABEL_CLASSES}>
+                    Username / Email / NIM / NIDN / NIP
+                  </label>
+                  <input
+                    id={identifierId}
+                    type="text"
+                    placeholder="cth: dimas.arya atau email kampus"
+                    autoComplete="username"
+                    aria-invalid={errors.identifier ? true : undefined}
+                    aria-describedby={errors.identifier ? `${identifierId}-error` : undefined}
+                    className={cn(
+                      FIELD_BASE,
+                      errors.identifier
+                        ? 'border-danger-solid'
+                        : 'border-landing-hairline hover:border-landing-muted'
+                    )}
+                    {...register('identifier')}
+                  />
+                  {errors.identifier && (
+                    <p id={`${identifierId}-error`} role="alert" className="text-xs text-danger-ink">
+                      {errors.identifier.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={passwordId} className={LABEL_CLASSES}>
+                    Kata Sandi
+                  </label>
+                  <div className="relative">
+                    <input
+                      id={passwordId}
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Masukkan kata sandi"
+                      autoComplete="current-password"
+                      aria-invalid={errors.password ? true : undefined}
+                      aria-describedby={errors.password ? `${passwordId}-error` : undefined}
+                      className={cn(
+                        FIELD_BASE,
+                        'pr-11',
+                        errors.password
+                          ? 'border-danger-solid'
+                          : 'border-landing-hairline hover:border-landing-muted'
+                      )}
+                      {...register('password')}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                      className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-landing-text-muted transition-colors hover:text-landing-text focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-landing-forest"
+                    >
+                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                        {showPassword ? 'visibility_off' : 'visibility'}
+                      </span>
+                    </button>
+                  </div>
+                  {errors.password && (
+                    <p id={`${passwordId}-error`} role="alert" className="text-xs text-danger-ink">
+                      {errors.password.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <label className="flex cursor-pointer select-none items-center gap-2 text-sm text-landing-text-muted">
+                    <input
+                      type="checkbox"
+                      checked={remember}
+                      onChange={(e) => setRemember(e.target.checked)}
+                      className="h-4 w-4 rounded border-landing-hairline accent-landing-lime-deep"
+                    />
+                    Ingat saya
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/forgot-password')}
+                    className="text-sm font-semibold text-landing-forest-soft transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest"
+                  >
+                    Lupa kata sandi?
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-landing-lime px-6 text-sm font-semibold text-landing-ink shadow-sm transition-[background-color,box-shadow,transform] duration-200 hover:bg-landing-lime-mid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest disabled:pointer-events-none disabled:opacity-60 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0"
+                >
+                  {isSubmitting && (
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-4 animate-spin rounded-full border-2 border-landing-ink/30 border-t-landing-ink"
+                    />
+                  )}
+                  {isSubmitting ? 'Memproses…' : 'Masuk'}
+                </button>
+              </form>
+
+              <div className="mt-6 border-t border-landing-hairline pt-4">
+                <p className="text-center text-xs leading-relaxed text-landing-text-muted">
+                  Belum memiliki akun? Hubungi administrator program studi untuk
+                  pendaftaran.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
