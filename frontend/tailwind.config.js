@@ -127,17 +127,27 @@ export default {
         'danger-border': 'rgb(var(--danger-border) / <alpha-value>)',
         'danger-solid': 'rgb(var(--danger-solid) / <alpha-value>)',
 
-        // === Landing Page (Fase 0, landing_page_design.md) ===
-        // Palet khusus halaman publik `/`. Light mode: hero biru cerah;
-        // dark mode: navy pekat (lihat index.css). `landing-dark` juga
-        // dipakai sebagai warna teks di atas kartu lime/putih.
-        'landing-hero-start': 'rgb(var(--landing-hero-start) / <alpha-value>)',
-        'landing-hero-mid': 'rgb(var(--landing-hero-mid) / <alpha-value>)',
-        'landing-hero-sky': 'rgb(var(--landing-hero-sky) / <alpha-value>)',
-        'landing-card-muted': 'rgb(var(--landing-card-muted) / <alpha-value>)',
-        'landing-card-blue': 'rgb(var(--landing-card-blue) / <alpha-value>)',
+        // === Landing Page — tema "ADINSY" (warm lime fintech) ===
+        // Palet khusus halaman publik `/` (features/landing/). Light mode:
+        // kanvas off-white hangat; dark mode: kanvas hijau malam (index.css).
+        // `landing-ink` dipakai sebagai teks gelap konstan di atas kartu
+        // terang (lime/putih) pada kedua mode.
+        'landing-canvas': 'rgb(var(--landing-canvas) / <alpha-value>)',
+        'landing-surface': 'rgb(var(--landing-surface) / <alpha-value>)',
+        'landing-text': 'rgb(var(--landing-text) / <alpha-value>)',
+        'landing-text-muted': 'rgb(var(--landing-text-muted) / <alpha-value>)',
+        'landing-hairline': 'rgb(var(--landing-hairline) / <alpha-value>)',
         'landing-lime': 'rgb(var(--landing-lime) / <alpha-value>)',
-        'landing-dark': 'rgb(var(--landing-dark) / <alpha-value>)',
+        'landing-lime-bright': 'rgb(var(--landing-lime-bright) / <alpha-value>)',
+        'landing-lime-mid': 'rgb(var(--landing-lime-mid) / <alpha-value>)',
+        'landing-lime-deep': 'rgb(var(--landing-lime-deep) / <alpha-value>)',
+        'landing-forest': 'rgb(var(--landing-forest) / <alpha-value>)',
+        'landing-forest-soft': 'rgb(var(--landing-forest-soft) / <alpha-value>)',
+        'landing-teal': 'rgb(var(--landing-teal) / <alpha-value>)',
+        'landing-teal-deep': 'rgb(var(--landing-teal-deep) / <alpha-value>)',
+        'landing-ink': 'rgb(var(--landing-ink) / <alpha-value>)',
+        'landing-obsidian': 'rgb(var(--landing-obsidian) / <alpha-value>)',
+        'landing-muted': 'rgb(var(--landing-muted) / <alpha-value>)',
       },
       borderRadius: {
         DEFAULT: '0.25rem',
@@ -173,6 +183,8 @@ export default {
         caption: ['sans-serif'],
         'title-lg': ['sans-serif'],
         landing: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        // Font display untuk nomor kartu & saldo (font presisi monospace).
+        'landing-mono': ['"JetBrains Mono"', '"Space Grotesk"', 'ui-monospace', 'monospace'],
       },
       fontSize: {
         'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
@@ -191,8 +203,8 @@ export default {
         // agar skala mulus 375px → 1440px tanpa breakpoint tambahan. Minimum
         // 1.875rem (30px) mengikuti ketentuan mobile §6 (setara text-3xl).
         'display-landing': [
-          'clamp(1.875rem, 4.5vw, 3.75rem)',
-          { lineHeight: '1.1', letterSpacing: '-0.025em', fontWeight: '700' },
+          'clamp(2rem, 4vw, 3.5rem)',
+          { lineHeight: '1.12', letterSpacing: '-0.025em', fontWeight: '700' },
         ],
         'display-section': [
           'clamp(1.75rem, 3.2vw, 2.75rem)',

@@ -1,12 +1,14 @@
 /**
  * features/landing/landingContent.ts
  *
- * Konten statis landing page publik (Fase 1). Tidak ada JSX dan tidak ada
- * fetch — data murni agar mudah diuji dan aman dirender publik.
+ * Konten statis landing page publik (tema "ADINSY" — warm lime fintech).
+ * Tidak ada JSX dan tidak ada fetch — data murni agar mudah diuji dan aman
+ * dirender publik.
  *
- * Sumber copy: landing_page_design.md §5 dan README.md (fitur inti LMS).
- * Metrik hanya memakai fakta produk (16 pertemuan, 0–100, 24/7) — tanpa
- * angka fiktif tanpa sumber data.
+ * Konten tetap memakai identitas & fakta produk LMS (E-Learning Kampus):
+ * 16 pertemuan, presensi digital, tugas/kuis ber-timer, gatekeeping UTS/UAS,
+ * dan 3 peran. Tampilan visual mengikuti design-landing-page-baru.md.
+ * Tidak ada metrik fiktif tanpa sumber data.
  */
 
 export interface LandingNavLink {
@@ -17,247 +19,245 @@ export interface LandingNavLink {
 }
 
 /**
- * Tautan anchor navbar. Target section (#fitur, #alur-16-pertemuan, #peran,
- * #faq) ditambahkan bertahap pada Fase 2–3 sesuai landing_page_design.md §5.
+ * Tautan anchor navbar. Empat tautan pertama juga menjadi target uji e2e
+ * (`tests/e2e/landing.spec.ts`): #fitur, #alur-16-pertemuan, #peran, #faq.
  */
 export const LANDING_NAV_LINKS: LandingNavLink[] = [
   { label: 'Fitur Utama', href: '#fitur' },
   { label: 'Alur Belajar', href: '#alur-16-pertemuan' },
   { label: 'Peran', href: '#peran' },
+  { label: 'Biaya', href: '#harga' },
   { label: 'FAQ', href: '#faq' },
 ];
 
-export interface HeroStat {
-  value: string;
-  label: string;
-}
-
-/** Statistik faktual produk — tidak ada metrik fiktif (tanpa sumber data). */
-export const HERO_STATS: HeroStat[] = [
-  { value: '16', label: 'Pertemuan terstruktur per kelas' },
-  { value: '0–100', label: 'Skala penilaian transparan' },
-  { value: '24/7', label: 'Akses materi & timeline' },
-];
-
-export interface HeroPillar {
-  /** Nama ikon Material Symbols Outlined. */
-  icon: string;
-  label: string;
-  description: string;
-}
-
-/**
- * Empat pilar arsitektur LMS di bawah hero
- * (landing_page_design.md §5 Seksi 2; selaras DESIGN_SYSTEM.md §4.1-D).
- */
-export const HERO_PILLARS: HeroPillar[] = [
-  {
-    icon: 'fact_check',
-    label: 'Validasi Berkas',
-    description: 'PDF, DOCX, XLSX, ZIP maks 10MB',
-  },
-  {
-    icon: 'schedule',
-    label: 'Central Timeline',
-    description: 'Sinkron waktu server nyata',
-  },
-  {
-    icon: 'how_to_reg',
-    label: 'Presensi Digital',
-    description: 'Kontrol buka/tutup dosen pengampu',
-  },
-  {
-    icon: 'group_add',
-    label: 'Direct Enrollment',
-    description: 'Pendaftaran kelas terpusat oleh Admin',
-  },
-];
-
-export interface ShowcaseCard {
-  /** Nama ikon Material Symbols Outlined. */
-  icon: string;
-  /** Label kecil kategori modul. */
-  eyebrow: string;
-  title: string;
-  description: string;
-}
-
-/**
- * Kartu pratinjau arc showcase hero — merepresentasikan modul nyata LMS
- * (landing_page_design.md §5 Seksi 2).
- */
-export const SHOWCASE_CARDS: ShowcaseCard[] = [
-  {
-    icon: 'view_timeline',
-    eyebrow: 'Ruang Kelas',
-    title: '16 Pertemuan',
-    description: 'Silabus terstruktur dengan P-8 UTS dan P-16 UAS.',
-  },
-  {
-    icon: 'how_to_reg',
-    eyebrow: 'Presensi',
-    title: 'Presensi Digital',
-    description: 'Check-in digital dengan rekap kehadiran per kelas.',
-  },
-  {
-    icon: 'assignment',
-    eyebrow: 'Tugas',
-    title: 'Tugas & Penilaian 0–100',
-    description: 'Unggah berkas tervalidasi, dinilai secara transparan.',
-  },
-  {
-    icon: 'timer',
-    eyebrow: 'Kuis',
-    title: 'Kuis Timer Server',
-    description: 'Durasi dihitung server, anti manipulasi waktu perangkat.',
-  },
-  {
-    icon: 'lock',
-    eyebrow: 'Ujian',
-    title: 'Gatekeeping UTS/UAS',
-    description: 'Kehadiran minimal 70% menjadi syarat buka ujian.',
-  },
-  {
-    icon: 'verified_user',
-    eyebrow: 'Keandalan',
-    title: 'Audit Trail',
-    description: 'Aktivitas penting tercatat dan termonitor admin.',
-  },
-];
-
 // ---------------------------------------------------------------------------
-// Fase 2 — Logo strip & bento grid (landing_page_design.md §5 Seksi 3–4)
+// Hero — kolom kiri (teks) & kolom kanan (kartu + widget mengambang)
 // ---------------------------------------------------------------------------
 
-export interface LogoStripItem {
+/** Dua baris pill tag kategori di bawah CTA hero (design §5.2). */
+export const HERO_TAG_ROWS: string[][] = [
+  ['Presensi Digital', 'Tugas', 'Kuis'],
+  ['Materi Terproteksi', 'Nilai 0–100', 'UTS/UAS'],
+];
+
+/** Kartu utama hero — gradasi lime cerah (analog "kartu kredit" referensi). */
+export const HERO_PRIMARY_CARD = {
+  brand: 'Kartu Mahasiswa',
+  number: '2211 0847 2026',
+  holder: 'Rina Kartika',
+  metaLabel: 'NIM',
+  validLabel: 'Thru',
+  validValue: '08/29',
+} as const;
+
+/** Kartu sekunder hero — gradasi hijau tua ke teal. */
+export const HERO_SECONDARY_CARD = {
+  brand: 'Kartu Dosen',
+  network: 'KAMPUS',
+  number: '1402 7719 2026',
+  holder: 'Dr. Bagas Saputra',
+  metaLabel: 'NIDN',
+  validValue: '03/30',
+} as const;
+
+/** Widget statistik putih mengambang (bar chart mini). */
+export const HERO_STAT_WIDGET = {
+  title: 'Statistik Belajar',
+  bars: [38, 62, 48, 78, 58, 92, 70],
+  items: [
+    { label: 'Tugas', value: '24' },
+    { label: 'Kuis', value: '12' },
+  ],
+} as const;
+
+/** Badge kaca (glassmorphism) mengambang — indikator kehadiran. */
+export const HERO_ATTENDANCE = {
+  label: 'Kehadiran',
+  value: '92%',
+} as const;
+
+// ---------------------------------------------------------------------------
+// Social proof — baris "Program Studi & Ekosistem" (design §5.3)
+// ---------------------------------------------------------------------------
+
+export interface PartnerItem {
   /** Nama ikon Material Symbols Outlined (monokrom/netral). */
   icon: string;
   label: string;
 }
 
 /**
- * Identitas mata kuliah & ekosistem pembelajaran, selaras data seeder
- * (landing_page_design.md §5 Seksi 3). Bukan logo mitra eksternal.
+ * Identitas mata kuliah & ekosistem pembelajaran (sumber data seeder, bukan
+ * logo mitra eksternal). Ditampilkan monokrom seperti logo strip referensi.
  */
-export const LOGO_STRIP_ITEMS: LogoStripItem[] = [
+export const PARTNER_ITEMS: PartnerItem[] = [
   { icon: 'code', label: 'Pemrograman Web' },
   { icon: 'database', label: 'Basis Data' },
   { icon: 'terminal', label: 'Rekayasa Perangkat Lunak' },
   { icon: 'lan', label: 'Jaringan Komputer' },
-  { icon: 'category', label: 'Pemrograman Berorientasi Objek' },
+  { icon: 'category', label: 'PBO' },
 ];
 
-export type BentoTone = 'blue' | 'muted' | 'lime' | 'dark';
+// ---------------------------------------------------------------------------
+// Features — 4 kartu kolom (design §5.4)
+// ---------------------------------------------------------------------------
 
-export interface BentoCard {
-  /** Label badge kecil di atas kartu. */
-  badge: string;
-  /** Angka metrik besar (faktual produk). */
-  stat: string;
-  /** Keterangan singkat metrik. */
-  statLabel: string;
+export type FeatureTone = 'visual' | 'deep' | 'mid' | 'bright';
+
+export interface FeatureCard {
+  tone: FeatureTone;
+  /** Ikon utama kartu. */
+  icon: string;
+  /** Ikon watermark halus di latar kartu (opsional). */
+  watermark?: string;
   title: string;
   description: string;
-  /** Daftar kemampuan (opsional) dengan ikon centang. */
-  points?: string[];
-  tone: BentoTone;
 }
 
-/** Dua kartu utama bento (kolom kiri & tengah). */
-export const BENTO_MAIN_CARDS: BentoCard[] = [
+export const FEATURE_CARDS: FeatureCard[] = [
   {
-    tone: 'blue',
-    badge: 'Dosen',
-    stat: '0–100',
-    statLabel: 'Skala penilaian',
-    title: 'Pengelolaan Kelas & Penilaian',
-    description: 'Dosen pengampu mengelola seluruh siklus pembelajaran kelas.',
-    points: [
-      'Kelola 16 pertemuan beserta materinya',
-      'Unggah materi PDF/DOCX/XLSX/ZIP maks 10MB',
-      'Buka/tutup sesi presensi digital',
-      'Rekap nilai & ekspor CSV',
-    ],
+    tone: 'visual',
+    icon: 'photo_camera',
+    title: 'Ruang Kelas 16 Pertemuan',
+    description:
+      'Silabus terstruktur Pertemuan 1–16 dengan P-8 UTS dan P-16 UAS, lengkap dengan materi terproteksi.',
   },
   {
-    tone: 'muted',
-    badge: 'Mahasiswa',
-    stat: '70%',
-    statLabel: 'Ambang kehadiran ujian',
-    title: 'Progres Belajar & Kelayakan Ujian',
-    description: 'Mahasiswa mengikuti kelas hasil direct enrollment oleh Admin.',
-    points: [
-      'Akses kelas & materi terproteksi',
-      'Check-in presensi digital',
-      'Kuis & ujian dengan timer server',
-      'Pantau kelayakan UTS/UAS + notifikasi',
-    ],
+    tone: 'deep',
+    icon: 'how_to_reg',
+    watermark: 'trending_up',
+    title: 'Presensi Digital & Alerts',
+    description:
+      'Kontrol buka/tutup sesi presensi oleh dosen, rekap kehadiran otomatis, dan ambang kelayakan ujian.',
+  },
+  {
+    tone: 'mid',
+    icon: 'dashboard',
+    watermark: 'donut_large',
+    title: 'Dasbor Kelas Terpadu',
+    description:
+      'Satu tempat untuk materi, tugas, kuis ber-timer server, dan timeline terpusat setiap kelas.',
+  },
+  {
+    tone: 'bright',
+    icon: 'insights',
+    watermark: 'payments',
+    title: 'Rekap Nilai & Audit Trail',
+    description:
+      'Penilaian transparan 0–100, ekspor CSV, dan jejak audit aktivitas penting untuk Admin.',
   },
 ];
 
-/** Dua kartu bertumpuk kolom kanan (lime di atas, gelap di bawah). */
-export const BENTO_STACK_CARDS: BentoCard[] = [
+// ---------------------------------------------------------------------------
+// Peran — 3 kartu (target anchor nav "Peran", id="peran")
+// ---------------------------------------------------------------------------
+
+export interface RoleCard {
+  badge: string;
+  title: string;
+  description: string;
+  points: string[];
+  tone: 'forest' | 'teal' | 'lime';
+}
+
+export const ROLE_CARDS: RoleCard[] = [
+  {
+    tone: 'forest',
+    badge: 'Admin',
+    title: 'Tata Kelola Sistem',
+    description: 'Mengatur master data dan kebijakan pembelajaran kampus.',
+    points: ['Manajemen pengguna & mata kuliah', 'Direct enrollment mahasiswa', 'Konfigurasi sistem & audit trail'],
+  },
+  {
+    tone: 'teal',
+    badge: 'Dosen',
+    title: 'Pengelolaan Kelas',
+    description: 'Menjalankan siklus pembelajaran satu semester penuh.',
+    points: ['Kelola 16 pertemuan & materi', 'Buka/tutup presensi digital', 'Penilaian 0–100 & ekspor CSV'],
+  },
   {
     tone: 'lime',
-    badge: 'Struktur',
-    stat: '16',
-    statLabel: 'Pertemuan per kelas',
-    title: 'Pertemuan Terstruktur',
-    description:
-      'Pertemuan 1–7, P-8 UTS, Pertemuan 9–15, dan P-16 UAS dengan ambang kehadiran terkonfigurasi.',
-  },
-  {
-    tone: 'dark',
-    badge: 'Tata Kelola',
-    stat: '3',
-    statLabel: 'Peran sistem',
-    title: 'Peran & Audit Trail',
-    description:
-      'Admin, Dosen, dan Mahasiswa dengan validasi kontrak Zod serta keamanan berkas privat.',
+    badge: 'Mahasiswa',
+    title: 'Progres Belajar',
+    description: 'Mengikuti kelas dengan pengalaman belajar yang jelas.',
+    points: ['Akses kelas & materi terproteksi', 'Presensi, tugas, kuis, ujian', 'Pantau kelayakan UTS/UAS'],
   },
 ];
 
 // ---------------------------------------------------------------------------
-// Fase 3 — Alur belajar, FAQ, footer (landing_page_design.md §5 Seksi 5)
+// How it works — "3 langkah mudah" (design §5.5, id="alur-16-pertemuan")
 // ---------------------------------------------------------------------------
 
-export interface FlowStep {
-  /** Nama ikon Material Symbols Outlined. */
+export interface StepItem {
   icon: string;
   title: string;
   description: string;
 }
 
-/**
- * Alur cepat penggunaan LMS dalam 4 langkah
- * (landing_page_design.md §5 Seksi 5).
- */
-export const FLOW_STEPS: FlowStep[] = [
+/** Tiga langkah penggunaan LMS. */
+export const STEP_ITEMS: StepItem[] = [
   {
     icon: 'login',
-    title: 'Masuk Multi-Kredensial',
+    title: 'Masuk & Hubungkan Akun',
     description:
-      'Satu kolom identifier menerima username, email, NIM, NIDN, atau NIP — sesi dijaga JWT access + refresh token.',
+      'Satu kolom identifier menerima username, email kampus, NIM, NIDN, atau NIP. Sesi dijaga access + refresh token.',
   },
   {
-    icon: 'menu_book',
-    title: 'Akses Kelas & Pertemuan 1–16',
+    icon: 'schedule',
+    title: 'Presensi & Ikuti Pertemuan',
     description:
-      'Kelas hasil direct enrollment Admin; silabus 16 pertemuan dengan P-8 UTS dan P-16 UAS.',
-  },
-  {
-    icon: 'checklist',
-    title: 'Presensi, Tugas, Kuis & Ujian',
-    description:
-      'Check-in presensi digital, unggah tugas tervalidasi, kuis ber-timer server, dan ujian gatekeeping kehadiran.',
+      'Akses kelas hasil direct enrollment; check-in presensi digital pada 16 pertemuan terstruktur dengan waktu server nyata.',
   },
   {
     icon: 'grading',
-    title: 'Rekap Nilai & Kehadiran',
+    title: 'Tugas, Kuis & Ujian Aman',
     description:
-      'Rekap transparan per kelas dengan ekspor CSV untuk dosen dan admin.',
+      'Unggah tugas tervalidasi, kerjakan kuis ber-timer server, dan ujian dengan gatekeeping kehadiran fail-closed.',
   },
 ];
+
+/** Mockup kartu gelap di sisi kiri section "3 langkah" (design §5.5). */
+export const CLASS_MOCKUP = {
+  selectorIcon: 'school',
+  selectorLabel: 'Ruang Kelas',
+  balanceLabel: 'Progres Semester',
+  balanceValue: '12 / 16',
+  balanceHint: 'Pertemuan selesai',
+  actions: ['Presensi', 'Tugas'],
+} as const;
+
+// ---------------------------------------------------------------------------
+// Pricing preview (design §5.6, id="harga")
+// ---------------------------------------------------------------------------
+
+export interface PricingPlan {
+  name: string;
+  price: string;
+  period?: string;
+  description: string;
+  points: string[];
+  highlight?: boolean;
+}
+
+export const PRICING_PLANS: PricingPlan[] = [
+  {
+    name: 'Mahasiswa',
+    price: 'Gratis',
+    description: 'Akses penuh kelas yang di-enroll oleh Admin — tanpa biaya.',
+    points: ['Akses 16 pertemuan & materi', 'Presensi, tugas, kuis, ujian', 'Notifikasi & rekap nilai'],
+    highlight: true,
+  },
+  {
+    name: 'Institusi',
+    price: 'Kustom',
+    description: 'Untuk program studi yang mengelola banyak kelas & dosen.',
+    points: ['Manajemen pengguna & peran', 'Monitoring admin & audit trail', 'Dukungan konfigurasi sistem'],
+  },
+];
+
+// ---------------------------------------------------------------------------
+// FAQ (id="faq")
+// ---------------------------------------------------------------------------
 
 export interface FaqItem {
   question: string;

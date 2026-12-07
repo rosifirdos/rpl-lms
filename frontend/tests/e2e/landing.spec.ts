@@ -70,15 +70,15 @@ test.describe('Landing page — pengguna anonim', () => {
     await expect(answer).toBeHidden();
   });
 
-  test('showcase kartu dapat digulir horizontal hingga kartu terakhir', async ({ page }) => {
+  test('hero menampilkan pratinjau kartu mahasiswa, dosen, dan widget statistik', async ({
+    page,
+  }) => {
     await page.goto('/');
 
-    const showcase = page.getByRole('region', { name: /pratinjau modul/i });
-    await expect(showcase.getByText('Audit Trail')).toBeVisible();
-
-    // Gulir container showcase hingga kartu terakhir terlihat penuh.
-    await showcase.getByText('Audit Trail').scrollIntoViewIfNeeded();
-    await expect(showcase.getByText('Audit Trail')).toBeInViewport();
+    const visual = page.getByRole('region', { name: /pratinjau antarmuka/i });
+    await expect(visual.getByText('Kartu Mahasiswa')).toBeVisible();
+    await expect(visual.getByText('Kartu Dosen')).toBeVisible();
+    await expect(visual.getByText('Statistik Belajar')).toBeVisible();
   });
 
   test('pengalih tema mengubah class dark pada <html>', async ({ page }) => {
@@ -124,10 +124,10 @@ test.describe('Landing page — responsif 375px', () => {
     ).toBeHidden();
   });
 
-  test('CTA hero dan kartu showcase tetap terlihat tanpa scroll horizontal', async ({ page }) => {
+  test('CTA hero dan kartu pratinjau tetap terlihat tanpa scroll horizontal', async ({ page }) => {
     await expect(page.getByRole('link', { name: /mulai belajar/i })).toBeVisible();
     await expect(
-      page.getByRole('region', { name: /pratinjau modul/i }).getByText('16 Pertemuan')
+      page.getByRole('region', { name: /pratinjau antarmuka/i }).getByText('Kartu Mahasiswa')
     ).toBeVisible();
   });
 });
