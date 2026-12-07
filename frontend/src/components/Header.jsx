@@ -3,6 +3,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useAvatarQuery } from '../hooks/queries/useProfile';
 import NotificationBell from '../features/notifications/components/NotificationBell';
 import ThemeToggle from './ThemeToggle';
+import GlobalSearch from './GlobalSearch';
 
 function Header({
   onToggleSidebar,
@@ -16,7 +17,6 @@ function Header({
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [deviceTime, setDeviceTime] = useState('—');
   const profileMenuRef = useRef(null);
-  const searchInputRef = useRef(null);
 
   // Jam perangkat. OpenAPI MVP 1 belum menyediakan endpoint server_time
   // (hanya ada pada respons kuis MVP 4), sehingga label memakai waktu
@@ -33,13 +33,9 @@ function Header({
     return () => clearInterval(timer);
   }, []);
 
-  // Keyboard shortcut Ctrl+K / Cmd+K and Escape
+  // Escape menutup dropdown profil. Pintasan Ctrl+K ditangani GlobalSearch.
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
       if (e.key === 'Escape') {
         setProfileDropdownOpen(false);
       }
@@ -126,20 +122,8 @@ function Header({
             <span>Semester Ganjil 2026/2027</span>
           </div>
 
-          {/* Global Search */}
-          <div className="hidden md:flex items-center gap-space-xs bg-surface-container-high rounded-lg px-space-sm py-1.5 w-48 lg:w-64 border border-outline-variant/30 hover:border-outline-variant focus-within:border-primary transition-colors">
-            <span className="material-symbols-outlined text-[18px] text-on-surface-variant">search</span>
-            <input
-              ref={searchInputRef}
-              aria-label="Cari Mata Kuliah, Materi, atau Tugas"
-              className="bg-transparent text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant outline-none flex-1 min-w-0"
-              placeholder="Cari kelas, tugas..."
-              type="search"
-            />
-            <span className="font-caption text-caption text-outline bg-surface-container-highest px-1.5 py-0.5 rounded border border-outline-variant/40 hidden lg:block select-none">
-              Ctrl K
-            </span>
-          </div>
+          {/* Global Search — hasil dibatasi peran oleh backend (GET /api/search) */}
+          <GlobalSearch />
         </div>
 
         {/* Right: Server Time + Role Switcher + Notifications + Profile */}

@@ -180,6 +180,8 @@ export const REQUIRED_OPERATIONS = Object.freeze([
   ['/notifications/unread-count', 'get'],
   ['/notifications/read-all', 'patch'],
   ['/notifications/{id}/read', 'patch'],
+  // === MVP 6 — Pencarian global lintas data (komponen pencarian header) ===
+  ['/search', 'get'],
 ]);
 
 /**

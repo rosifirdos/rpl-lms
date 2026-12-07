@@ -373,6 +373,17 @@ export const handlers = [
     })
   ),
 
+  // Default GET /api/search — pencarian global di header. Varian berisi data
+  // ditimpa per-test via server.use(...).
+  http.get(`${API}/search`, async ({ request }) => {
+    const q = (new URL(request.url).searchParams.get('q') ?? '').trim();
+    return HttpResponse.json({
+      success: true,
+      message: 'Hasil pencarian berhasil diambil',
+      data: { query: q, total: 0, results: [] },
+    });
+  }),
+
   // Default GET /api/classes (mahasiswa/dosen) & GET /api/admin/classes -
   // daftar kosong; varian berisi data ditimpa per-test via server.use(...).
   http.get(`${API}/classes`, async () =>
