@@ -54,7 +54,7 @@ export default function GradeRecapTable({ items }: GradeRecapTableProps) {
             className="rounded-xl border border-outline-variant/40 bg-surface-container p-3"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-label-lg text-label-lg text-on-surface font-medium truncate">
+              <p className="font-label-lg text-label-lg text-on-surface font-medium truncate" title={item.full_name || undefined}>
                 {item.full_name || '—'}
               </p>
               <p className="font-body-sm text-body-sm font-mono text-on-surface-variant">
@@ -113,6 +113,7 @@ export default function GradeRecapTable({ items }: GradeRecapTableProps) {
               <th
                 scope="row"
                 className="sticky left-0 z-10 bg-surface px-3 py-2 text-left font-medium text-on-surface truncate max-w-[200px]"
+                title={item.full_name || undefined}
               >
                 {item.full_name || '—'}
               </th>

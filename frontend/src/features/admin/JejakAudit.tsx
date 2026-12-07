@@ -401,10 +401,10 @@ export default function JejakAudit({ onNavigate }: JejakAuditProps) {
                             {getInitials(actorName)}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-label-md text-label-md font-semibold text-on-surface truncate">
+                            <p className="font-label-md text-label-md font-semibold text-on-surface truncate" title={actorName || undefined}>
                               {actorName}
                             </p>
-                            <p className="font-caption text-caption text-outline truncate">
+                            <p className="font-caption text-caption text-outline truncate" title={formatDateTimeWithZone(log.created_at) || undefined}>
                               {formatDateTimeWithZone(log.created_at)}
                             </p>
                           </div>

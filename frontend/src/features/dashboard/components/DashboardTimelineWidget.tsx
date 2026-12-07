@@ -103,10 +103,13 @@ export default function DashboardTimelineWidget({
                     </span>
                   </span>
                   <span className="flex flex-col min-w-0 flex-1">
-                    <span className="font-label-md text-label-md text-on-surface font-semibold truncate">
+                    <span className="font-label-md text-label-md text-on-surface font-semibold truncate" title={item.title || undefined}>
                       {item.title}
                     </span>
-                    <span className="font-caption text-caption text-on-surface-variant truncate">
+                    <span
+                      className="font-caption text-caption text-on-surface-variant truncate"
+                      title={[item.course_code, item.class_name].filter(Boolean).join(' • ') || undefined}
+                    >
                       {[item.course_code, item.class_name].filter(Boolean).join(' • ') || '—'}
                     </span>
                   </span>

@@ -60,12 +60,12 @@ export function MaterialList({ materials, canManage, onDownload, onEdit, onDelet
                 <span className="material-symbols-outlined text-[20px]">{icon}</span>
               </span>
               <div className="min-w-0">
-                <p className="font-title-md text-sm font-semibold text-on-surface truncate">{material.title}</p>
+                <p className="font-title-md text-sm font-semibold text-on-surface truncate" title={material.title || undefined}>{material.title}</p>
                 {material.description && (
-                  <p className="text-xs text-on-surface-variant line-clamp-2">{material.description}</p>
+                  <p className="text-xs text-on-surface-variant line-clamp-2" title={material.description || undefined}>{material.description}</p>
                 )}
                 <p className="text-xs text-on-surface-variant mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                  <span className="font-mono truncate max-w-[200px]">{material.file.original_name}</span>
+                  <span className="font-mono truncate max-w-[200px]" title={material.file.original_name || undefined}>{material.file.original_name}</span>
                   <span aria-hidden="true">•</span>
                   <span>{formatFileSize(material.file.size_bytes)}</span>
                   <span aria-hidden="true">•</span>

@@ -74,7 +74,10 @@ export default function MahasiswaDashboard() {
               {isLoading ? (
                 <Skeleton className="h-7 w-48" />
               ) : (
-                <h1 className="font-display-hero text-headline-lg text-on-surface tracking-tight font-bold truncate">
+                <h1
+                  className="font-display-hero text-headline-lg text-on-surface tracking-tight font-bold truncate"
+                  title={`Selamat Datang, ${displayName(dashboard?.profile?.full_name, dashboard?.profile?.username ?? 'Mahasiswa')}`}
+                >
                   Selamat Datang, {displayName(dashboard?.profile?.full_name, dashboard?.profile?.username ?? 'Mahasiswa')}
                 </h1>
               )}
@@ -102,7 +105,7 @@ export default function MahasiswaDashboard() {
                 </div>
               )}
               {!isLoading && dashboard?.profile?.email && (
-                <span className="font-caption text-caption text-on-surface-variant truncate">{dashboard.profile?.email}</span>
+                <span className="font-caption text-caption text-on-surface-variant truncate" title={dashboard.profile?.email || undefined}>{dashboard.profile?.email}</span>
               )}
             </div>
           </div>
@@ -223,8 +226,8 @@ function SummaryCard({ icon, label, value, subtitle }: { icon: string; label: st
       </div>
       <div className="flex flex-col min-w-0">
         <span className="font-caption text-caption text-outline uppercase tracking-wider font-semibold">{label}</span>
-        <span className="font-title-lg text-title-lg text-on-surface font-bold truncate">{value}</span>
-        <span className="font-body-sm text-body-md text-on-surface-variant truncate">{subtitle}</span>
+        <span className="font-title-lg text-title-lg text-on-surface font-bold truncate" title={value || undefined}>{value}</span>
+        <span className="font-body-sm text-body-md text-on-surface-variant truncate" title={subtitle || undefined}>{subtitle}</span>
       </div>
     </div>
   );
@@ -249,7 +252,7 @@ function EnrolledClassCard({ kelas, onOpen }: { kelas: EnrolledClass; onOpen: (r
         </div>
 
         <div>
-          <h3 className="font-title-lg text-title-md text-on-surface font-bold line-clamp-2">{course?.name || kelas.name || '—'}</h3>
+          <h3 className="font-title-lg text-title-md text-on-surface font-bold line-clamp-2" title={course?.name || kelas.name || '—'}>{course?.name || kelas.name || '—'}</h3>
           {kelas.name && kelas.name !== course?.name && (
             <p className="font-body-sm text-body-md text-on-surface-variant mt-1">Kelas: {kelas.name}</p>
           )}

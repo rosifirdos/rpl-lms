@@ -106,10 +106,14 @@ export default function DashboardAssignmentsWidget({
                         'font-label-md text-label-md font-semibold truncate',
                         overdue ? 'text-danger-ink' : 'text-on-surface'
                       )}
+                      title={item.title || undefined}
                     >
                       {item.title}
                     </span>
-                    <span className="font-caption text-caption text-on-surface-variant truncate">
+                    <span
+                      className="font-caption text-caption text-on-surface-variant truncate"
+                      title={[item.course_code, item.class_name].filter(Boolean).join(' • ') || undefined}
+                    >
                       {[item.course_code, item.class_name].filter(Boolean).join(' • ') || '—'}
                     </span>
                   </span>

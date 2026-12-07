@@ -516,8 +516,11 @@ export default function ManajemenPengguna({ onNavigate }: ManajemenPenggunaProps
                             {initials}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="font-semibold text-on-surface truncate">{fullName}</p>
-                            <p className="font-body-sm text-body-sm text-on-surface-variant truncate">
+                            <p className="font-semibold text-on-surface truncate" title={fullName || undefined}>{fullName}</p>
+                            <p
+                              className="font-body-sm text-body-sm text-on-surface-variant truncate"
+                              title={`@${user.username} • ${user.email}`}
+                            >
                               @{user.username} • {user.email}
                             </p>
                             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -585,10 +588,13 @@ export default function ManajemenPengguna({ onNavigate }: ManajemenPenggunaProps
                               {initials}
                             </div>
                             <div className="flex flex-col min-w-0">
-                              <span className="font-semibold text-on-surface truncate">
+                              <span className="font-semibold text-on-surface truncate" title={fullName || undefined}>
                                 {fullName}
                               </span>
-                              <span className="font-body-sm text-body-sm text-on-surface-variant truncate">
+                              <span
+                                className="font-body-sm text-body-sm text-on-surface-variant truncate"
+                                title={`@${user.username} • ${user.email}`}
+                              >
                                 @{user.username} • {user.email}
                               </span>
                             </div>

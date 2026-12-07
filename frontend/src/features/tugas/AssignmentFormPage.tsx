@@ -391,7 +391,7 @@ export default function AssignmentFormPage() {
               {isEdit && existingFileName && !replaceFile && (
                 <div className="flex items-center gap-2 rounded-xl bg-surface-container-low border border-outline-variant/40 p-3">
                   <span className="material-symbols-outlined text-primary">description</span>
-                  <span className="flex-1 truncate font-body-sm">{existingFileName}</span>
+                  <span className="flex-1 truncate font-body-sm" title={existingFileName || undefined}>{existingFileName}</span>
                   <Button variant="outlined" size="sm" onClick={() => { setReplaceFile(true); setFile(null); }}>Ganti Berkas</Button>
                 </div>
               )}
