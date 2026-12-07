@@ -9,6 +9,7 @@
 
 import type { RoleCard } from '../landingContent';
 import { ROLE_CARDS } from '../landingContent';
+import { Reveal } from './Reveal';
 
 const TONE_CLASSES: Record<RoleCard['tone'], { card: string; badge: string; body: string }> = {
   forest: {
@@ -35,7 +36,7 @@ export function RolesSection() {
       aria-label="Peran dalam sistem"
       className="mx-auto w-full max-w-[1200px] px-4 pb-16 sm:px-6 lg:px-8 lg:pb-20"
     >
-      <div className="mx-auto max-w-3xl text-center">
+      <Reveal className="mx-auto max-w-3xl text-center">
         <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-landing-text-muted">
           Peran
         </p>
@@ -46,37 +47,38 @@ export function RolesSection() {
           Admin, Dosen, dan Mahasiswa bekerja dalam satu alur yang jelas dan
           saling terhubung.
         </p>
-      </div>
+      </Reveal>
 
       <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-        {ROLE_CARDS.map((role) => {
+        {ROLE_CARDS.map((role, index) => {
           const tone = TONE_CLASSES[role.tone];
           return (
-            <article
-              key={role.badge}
-              className={`flex h-full flex-col rounded-3xl p-6 ${tone.card}`}
-            >
-              <span
-                className={`inline-flex w-fit items-center rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${tone.badge}`}
+            <Reveal key={role.badge} delay={index * 110} className="h-full">
+              <article
+                className={`flex h-full flex-col rounded-3xl p-6 transition-all duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-xl ${tone.card}`}
               >
-                {role.badge}
-              </span>
-              <h3 className="mt-4 text-lg font-semibold tracking-tight">{role.title}</h3>
-              <p className={`mt-1 text-sm leading-relaxed ${tone.body}`}>{role.description}</p>
-              <ul className="mt-5 flex flex-col gap-2">
-                {role.points.map((point) => (
-                  <li key={point} className={`flex items-start gap-2 text-sm ${tone.body}`}>
-                    <span
-                      className="material-symbols-outlined mt-0.5 text-[16px]"
-                      aria-hidden="true"
-                    >
-                      check_circle
-                    </span>
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
+                <span
+                  className={`inline-flex w-fit items-center rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${tone.badge}`}
+                >
+                  {role.badge}
+                </span>
+                <h3 className="mt-4 text-lg font-semibold tracking-tight">{role.title}</h3>
+                <p className={`mt-1 text-sm leading-relaxed ${tone.body}`}>{role.description}</p>
+                <ul className="mt-5 flex flex-col gap-2">
+                  {role.points.map((point) => (
+                    <li key={point} className={`flex items-start gap-2 text-sm ${tone.body}`}>
+                      <span
+                        className="material-symbols-outlined mt-0.5 text-[16px]"
+                        aria-hidden="true"
+                      >
+                        check_circle
+                      </span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </Reveal>
           );
         })}
       </div>

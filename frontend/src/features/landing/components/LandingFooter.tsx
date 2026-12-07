@@ -11,6 +11,7 @@
  */
 
 import { Link } from 'react-router-dom';
+import { Reveal } from './Reveal';
 
 const FOOTER_LINK_CLASSES =
   'inline-flex min-h-[44px] items-center gap-1.5 text-sm text-landing-text-muted transition-colors hover:text-landing-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest sm:min-h-0';
@@ -31,7 +32,7 @@ export function LandingFooter() {
   return (
     <footer className="border-t border-landing-hairline bg-landing-canvas">
       <div className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+        <Reveal className="grid grid-cols-1 gap-8 md:grid-cols-3">
           {/* Brand + tagline */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
@@ -95,7 +96,7 @@ export function LandingFooter() {
               <li>3 peran: Admin, Dosen, Mahasiswa</li>
             </ul>
           </div>
-        </div>
+        </Reveal>
 
         <div className="mt-8 border-t border-landing-hairline pt-4">
           <p className="text-center text-xs text-landing-text-muted sm:text-left">

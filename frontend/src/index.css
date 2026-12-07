@@ -357,6 +357,38 @@
     }
   }
 
+  /*
+   * Reveal landing page: elemen mulai transparan + bergeser, lalu masuk ke
+   * posisi akhir ketika class `is-visible` dipasang oleh komponen <Reveal>
+   * (IntersectionObserver). Arah gerak ditentukan lewat atribut data-reveal.
+   */
+  .landing-reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .landing-reveal[data-reveal='down'] {
+    transform: translateY(-24px);
+  }
+  .landing-reveal[data-reveal='left'] {
+    transform: translateX(-28px);
+  }
+  .landing-reveal[data-reveal='right'] {
+    transform: translateX(28px);
+  }
+  .landing-reveal[data-reveal='scale'] {
+    transform: scale(0.94);
+  }
+  .landing-reveal[data-reveal='fade'] {
+    transform: none;
+  }
+  .landing-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
   /* Hormati preferensi pengguna yang mengurangi animasi. */
   @media (prefers-reduced-motion: reduce) {
     .skeleton-shimmer::after {
@@ -364,10 +396,23 @@
       opacity: 0.4;
     }
 
-    /* Animasi landing page (fade-up & float) dimatikan total. */
+    /* Animasi landing page (fade/float/orbital) dimatikan total. */
     .animate-landing-fade-up,
-    .animate-landing-float {
+    .animate-landing-fade-in,
+    .animate-landing-fade-left,
+    .animate-landing-fade-right,
+    .animate-landing-scale-in,
+    .animate-landing-float,
+    .animate-landing-orbital,
+    .animate-landing-blob {
       animation: none !important;
+    }
+
+    /* Reveal saat scroll: tampilkan langsung tanpa gerak. */
+    .landing-reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
     }
   }
 }

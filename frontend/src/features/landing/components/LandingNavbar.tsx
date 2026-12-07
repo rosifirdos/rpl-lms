@@ -192,11 +192,11 @@ export function LandingNavbar() {
           <div
             aria-hidden="true"
             onClick={closeMenu}
-            className="fixed inset-0 z-30 bg-overlay backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-30 animate-landing-fade-in bg-overlay backdrop-blur-sm md:hidden"
           />
           <div
             id="landing-mobile-menu"
-            className="absolute inset-x-0 top-full z-40 border-t border-landing-hairline bg-landing-canvas/95 px-4 pb-4 pt-2 backdrop-blur-md md:hidden"
+            className="absolute inset-x-0 top-full z-40 animate-landing-fade-in border-t border-landing-hairline bg-landing-canvas/95 px-4 pb-4 pt-2 backdrop-blur-md md:hidden"
           >
             <ul className="flex flex-col">
               {LANDING_NAV_LINKS.map((link, index) => (

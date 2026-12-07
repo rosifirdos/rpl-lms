@@ -9,6 +9,7 @@
  */
 
 import { PARTNER_ITEMS } from '../landingContent';
+import { Reveal } from './Reveal';
 
 export function LogoStrip() {
   return (
@@ -16,7 +17,7 @@ export function LogoStrip() {
       aria-label="Mata kuliah dan ekosistem pembelajaran"
       className="border-y border-landing-hairline bg-landing-canvas"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
+      <Reveal className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
         <p className="text-center text-[12px] font-semibold uppercase tracking-[0.14em] text-landing-text-muted">
           Program Studi &amp; Ekosistem Pembelajaran
         </p>
@@ -24,7 +25,7 @@ export function LogoStrip() {
           {PARTNER_ITEMS.map((item) => (
             <li
               key={item.label}
-              className="flex items-center gap-2 text-landing-text-muted grayscale"
+              className="flex items-center gap-2 text-landing-text-muted grayscale transition-all duration-300 motion-safe:hover:-translate-y-0.5 hover:text-landing-text hover:grayscale-0"
             >
               <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
                 {item.icon}
@@ -33,7 +34,7 @@ export function LogoStrip() {
             </li>
           ))}
         </ul>
-      </div>
+      </Reveal>
     </section>
   );
 }

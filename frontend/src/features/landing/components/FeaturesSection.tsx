@@ -12,6 +12,7 @@
 
 import type { FeatureCard, FeatureTone } from '../landingContent';
 import { FEATURE_CARDS } from '../landingContent';
+import { Reveal } from './Reveal';
 import { cn } from '../../../utils/cn';
 
 /** Gaya per tone kartu fitur. */
@@ -51,7 +52,7 @@ function FeatureCardItem({ card }: { card: FeatureCard }) {
   return (
     <article
       className={cn(
-        'relative flex h-full flex-col overflow-hidden rounded-3xl p-6 lg:min-h-[20rem]',
+        'relative flex h-full flex-col overflow-hidden rounded-3xl p-6 transition-all duration-300 motion-safe:hover:-translate-y-1.5 hover:shadow-xl lg:min-h-[20rem]',
         tone.card
       )}
     >
@@ -96,26 +97,30 @@ export function FeaturesSection() {
       className="mx-auto w-full max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
     >
       {/* Header bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Reveal className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <span className="inline-flex w-fit items-center rounded-full bg-landing-forest px-4 py-1.5 text-[12px] font-medium text-white">
           Fitur
         </span>
         <p className="text-sm text-landing-text-muted">
           Semua yang Anda butuhkan, tanpa yang tidak perlu.
         </p>
-      </div>
+      </Reveal>
 
       {/* Pernyataan besar */}
-      <h2 className="mt-6 max-w-4xl text-display-section text-landing-text">
-        Satu platform untuk{' '}
-        <span className="text-landing-forest-soft">kejelasan akademik</span> dan{' '}
-        <span className="text-landing-teal">manajemen kelas</span> yang rapi.
-      </h2>
+      <Reveal delay={80}>
+        <h2 className="mt-6 max-w-4xl text-display-section text-landing-text">
+          Satu platform untuk{' '}
+          <span className="text-landing-forest-soft">kejelasan akademik</span> dan{' '}
+          <span className="text-landing-teal">manajemen kelas</span> yang rapi.
+        </h2>
+      </Reveal>
 
       {/* Grid 4 kolom */}
       <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {FEATURE_CARDS.map((card) => (
-          <FeatureCardItem key={card.title} card={card} />
+        {FEATURE_CARDS.map((card, index) => (
+          <Reveal key={card.title} delay={index * 90} className="h-full">
+            <FeatureCardItem card={card} />
+          </Reveal>
         ))}
       </div>
     </section>

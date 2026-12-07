@@ -217,20 +217,54 @@ export default {
         ],
       },
       keyframes: {
-        // Animasi halus landing page (Fase 0). Dimatikan otomatis bagi
-        // pengguna dengan prefers-reduced-motion (lihat index.css).
+        // Animasi halus landing page. Dimatikan otomatis bagi pengguna dengan
+        // prefers-reduced-motion (lihat index.css).
         'landing-fade-up': {
-          '0%': { opacity: '0', transform: 'translateY(12px)' },
+          '0%': { opacity: '0', transform: 'translateY(16px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        'landing-fade-in': {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        // Slide masuk dari samping (untuk hero/kolom kiri-kanan).
+        'landing-fade-left': {
+          '0%': { opacity: '0', transform: 'translateX(-28px)' },
+          '100%': { opacity: '1', transform: 'translateX(0)' },
+        },
+        'landing-fade-right': {
+          '0%': { opacity: '0', transform: 'translateX(28px)' },
+          '100%': { opacity: '1', transform: 'translateX(0)' },
+        },
+        'landing-scale-in': {
+          '0%': { opacity: '0', transform: 'scale(0.94)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
         },
         'landing-float': {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-6px)' },
         },
+        // Denyut lembut lingkaran orbital hero.
+        'landing-orbital': {
+          '0%, 100%': { transform: 'scale(1)', opacity: '0.55' },
+          '50%': { transform: 'scale(1.05)', opacity: '1' },
+        },
+        // Gumpalan gradasi latar yang bergerak sangat pelan.
+        'landing-blob': {
+          '0%, 100%': { transform: 'translate3d(0, 0, 0) scale(1)' },
+          '33%': { transform: 'translate3d(2%, -3%, 0) scale(1.06)' },
+          '66%': { transform: 'translate3d(-2%, 2%, 0) scale(0.97)' },
+        },
       },
       animation: {
         'landing-fade-up': 'landing-fade-up 0.6s ease-out both',
+        'landing-fade-in': 'landing-fade-in 0.7s ease-out both',
+        'landing-fade-left': 'landing-fade-left 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'landing-fade-right': 'landing-fade-right 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'landing-scale-in': 'landing-scale-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
         'landing-float': 'landing-float 6s ease-in-out infinite',
+        'landing-orbital': 'landing-orbital 8s ease-in-out infinite',
+        'landing-blob': 'landing-blob 18s ease-in-out infinite',
       },
     },
   },
