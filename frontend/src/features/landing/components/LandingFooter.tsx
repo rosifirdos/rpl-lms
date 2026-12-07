@@ -1,8 +1,8 @@
 /**
  * features/landing/components/LandingFooter.tsx
  *
- * Footer landing page (Fase 3, landing_page_design.md §5 Seksi 5):
- * - Kolom brand + tagline.
+ * Footer landing page (design-landing-page-baru.md §5.6):
+ * - Kolom brand + tagline (logo mark geometrik).
  * - Navigasi footer: Masuk (/login) + anchor section.
  * - Informasi tim.
  * - Baris hak cipta.
@@ -13,32 +13,39 @@
 import { Link } from 'react-router-dom';
 
 const FOOTER_LINK_CLASSES =
-  'inline-flex min-h-[44px] items-center gap-1.5 text-sm text-on-surface-variant transition-colors hover:text-on-surface hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-0';
+  'inline-flex min-h-[44px] items-center gap-1.5 text-sm text-landing-text-muted transition-colors hover:text-landing-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest sm:min-h-0';
+
+function FooterBrandMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-landing-forest"
+    >
+      <span className="absolute h-5 w-5 rotate-45 rounded-[4px] bg-landing-lime" />
+      <span className="absolute h-2 w-2 rounded-full bg-landing-ink" />
+    </span>
+  );
+}
 
 export function LandingFooter() {
   return (
-    <footer className="border-t border-outline-variant/30 bg-surface">
-      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <footer className="border-t border-landing-hairline bg-landing-canvas">
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
           {/* Brand + tagline */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-container text-on-primary-container"
-              >
-                <span className="material-symbols-outlined text-[24px]">school</span>
-              </span>
+              <FooterBrandMark />
               <span className="flex flex-col leading-tight">
-                <span className="text-[15px] font-bold tracking-tight text-on-surface">
+                <span className="text-[15px] font-bold tracking-tight text-landing-text">
                   E-Learning Kampus
                 </span>
-                <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-on-surface-variant">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-landing-forest-soft">
                   RPL 2026
                 </span>
               </span>
             </div>
-            <p className="max-w-xs text-sm leading-relaxed text-on-surface-variant">
+            <p className="max-w-xs text-sm leading-relaxed text-landing-text-muted">
               Sistem pembelajaran daring untuk perkuliahan dan blended learning
               dengan 16 pertemuan terstruktur, presensi digital, dan
               gatekeeping UTS/UAS.
@@ -47,7 +54,7 @@ export function LandingFooter() {
 
           {/* Navigasi footer */}
           <nav aria-label="Tautan footer">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-on-surface-variant">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-landing-text-muted">
               Navigasi
             </h2>
             <ul className="mt-2 flex flex-col">
@@ -79,10 +86,10 @@ export function LandingFooter() {
 
           {/* Informasi tim */}
           <div>
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-on-surface-variant">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-landing-text-muted">
               Informasi
             </h2>
-            <ul className="mt-2 flex flex-col gap-1 text-sm text-on-surface-variant">
+            <ul className="mt-2 flex flex-col gap-1 text-sm text-landing-text-muted">
               <li>Team Membangun Negeri — RPL 2026</li>
               <li>Sistem Pembelajaran Daring (LMS) Kampus</li>
               <li>3 peran: Admin, Dosen, Mahasiswa</li>
@@ -90,8 +97,8 @@ export function LandingFooter() {
           </div>
         </div>
 
-        <div className="mt-8 border-t border-outline-variant/30 pt-4">
-          <p className="text-center text-xs text-on-surface-variant sm:text-left">
+        <div className="mt-8 border-t border-landing-hairline pt-4">
+          <p className="text-center text-xs text-landing-text-muted sm:text-left">
             © 2026 Team Membangun Negeri — RPL 2026. Seluruh hak cipta.
           </p>
         </div>

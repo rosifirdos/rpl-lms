@@ -1,29 +1,30 @@
 /**
  * features/landing/components/LogoStrip.tsx
  *
- * Logo strip di bawah hero (landing_page_design.md §5 Seksi 3): identitas
- * mata kuliah & ekosistem pembelajaran dalam ikon monokrom/netral di atas
- * latar surface bersih — selaras data seeder, bukan logo mitra eksternal.
+ * Social proof di bawah hero (design-landing-page-baru.md §5.3): identitas
+ * mata kuliah & ekosistem pembelajaran dalam gaya monokrom/netral di atas
+ * kanvas hangat — selaras data seeder, bukan logo mitra eksternal.
  *
  * Mobile: item wrap rapi (tanpa overflow); desktop: satu baris terpusat.
  */
 
-import { LOGO_STRIP_ITEMS } from '../landingContent';
+import { PARTNER_ITEMS } from '../landingContent';
 
 export function LogoStrip() {
   return (
     <section
       aria-label="Mata kuliah dan ekosistem pembelajaran"
-      className="border-y border-outline-variant/30 bg-surface"
+      className="border-y border-landing-hairline bg-landing-canvas"
     >
-      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 sm:gap-x-12">
-          {LOGO_STRIP_ITEMS.map((item) => (
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
+        <p className="text-center text-[12px] font-semibold uppercase tracking-[0.14em] text-landing-text-muted">
+          Program Studi &amp; Ekosistem Pembelajaran
+        </p>
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-5 sm:gap-x-14">
+          {PARTNER_ITEMS.map((item) => (
             <li
               key={item.label}
-              /* Warna penuh (bukan /70): teks-sm butuh kontras 4.5:1 —
-               * on-surface-variant penuh = 7.5:1 di atas surface (audit Fase 4). */
-              className="flex items-center gap-2 text-on-surface-variant"
+              className="flex items-center gap-2 text-landing-text-muted grayscale"
             >
               <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
                 {item.icon}

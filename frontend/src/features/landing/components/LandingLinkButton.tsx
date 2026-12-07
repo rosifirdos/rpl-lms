@@ -4,20 +4,23 @@
  * Tautan bergaya tombol untuk landing page. Memakai <Link> untuk rute
  * internal dan <a> untuk anchor in-page agar semantik HTML tetap benar.
  *
- * Varian `primary` (pill putih solid) dan `ghost` (outline transparan)
- * mengikuti referensi hero landing_page_design.md §2.2 — keduanya dirancang
- * di atas latar gradasi biru hero dengan target sentuh minimal 44px.
+ * Varian mengikuti design-landing-page-baru.md §4:
+ * - `primary` — pill lime penuh (CTA utama, teks gelap #111827).
+ * - `dark`    — pill hijau hutan (aksi sekunder di atas kanvas terang).
+ * - `ghost`   — pill outline tipis (aksi tersier).
+ * Semua varian menjaga target sentuh minimal 44px.
  */
 
 import type { ReactNode, MouseEventHandler } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../../utils/cn';
 
-export type LandingLinkVariant = 'primary' | 'ghost';
+export type LandingLinkVariant = 'primary' | 'dark' | 'ghost';
 
 const variantClasses: Record<LandingLinkVariant, string> = {
-  primary: 'bg-white text-landing-dark shadow-sm hover:bg-white/90',
-  ghost: 'border border-white/70 text-white hover:bg-white/10',
+  primary: 'bg-landing-lime text-landing-ink hover:bg-landing-lime-mid shadow-sm',
+  dark: 'bg-landing-forest text-white hover:bg-landing-forest-soft shadow-sm',
+  ghost: 'border border-landing-hairline text-landing-text hover:bg-landing-text/5',
 };
 
 export interface LandingLinkButtonProps {
@@ -43,7 +46,7 @@ export function LandingLinkButton({
 }: LandingLinkButtonProps) {
   const classes = cn(
     'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors',
-    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest',
     variantClasses[variant],
     className
   );

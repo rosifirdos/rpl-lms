@@ -151,21 +151,29 @@
   --danger-border: 254 202 202;
   --danger-solid: 220 38 38;
 
-  /* --- Landing page publik (Fase 0, landing_page_design.md) ---
-   * Palet hero biru cerah bergradasi + warna kartu bento. Hanya dipakai
-   * halaman landing (`features/landing/`); halaman aplikasi tetap memakai
-   * token M3/MVP di atas. */
-  --landing-hero-start: 11 94 215; /* #0B5ED7 — puncak hero biru kaya */
-  /* #2484E8 digelapkan ke #1B69C8: teks putih di atasnya kini >= 4.5:1
-   * (WCAG AA) untuk body text hero — audit kontras Fase 4. */
-  --landing-hero-mid: 27 105 200; /* #1B69C8 — gradasi tengah hero */
-  --landing-hero-sky: 124 196 250; /* #7CC4FA — area bawah menyatu awan/langit */
-  --landing-card-muted: 243 244 246; /* #F3F4F6 — kartu bento tengah */
-  /* #2B82E4 digelapkan ke #1D4ED8: teks putih (dan white/85) di atasnya
-   * kini >= 4.5:1 (WCAG AA) untuk teks kecil — audit kontras Fase 4. */
-  --landing-card-blue: 29 78 216; /* #1D4ED8 — kartu bento kiri */
-  --landing-lime: 163 230 53; /* #A3E635 — kartu aksen hijau limau */
-  --landing-dark: 17 19 21; /* #111315 — kartu gelap & teks di atas lime/putih */
+  /* --- Landing page publik — tema "ADINSY" (warm lime fintech) ---
+   * Palet khusus halaman publik `/` (features/landing/): kanvas off-white
+   * hangat, aksen lime energik, hijau hutan & teal untuk kesan stabil dan
+   * terpercaya. Token di bawah hanya dipakai landing page; halaman aplikasi
+   * tetap memakai token M3/MVP di atas. */
+  --landing-canvas: 243 242 238; /* #F3F2EE — kanvas off-white hangat */
+  --landing-surface: 255 255 255; /* #FFFFFF — kartu & widget statistik */
+  --landing-text: 17 24 39; /* #111827 — judul & teks utama */
+  --landing-text-muted: 75 85 99; /* #4B5563 — paragraf & sub-judul */
+  --landing-hairline: 209 213 219; /* #D1D5DB — garis pemisah tipis */
+  --landing-lime: 163 230 21; /* #A3E615 — CTA utama & kartu fitur */
+  --landing-lime-bright: 190 242 100; /* #BEF264 — ujung gradasi lime */
+  --landing-lime-mid: 132 204 22; /* #84CC16 — kartu fitur */
+  --landing-lime-deep: 101 163 13; /* #65A30D — kartu fitur & hover */
+  --landing-forest: 20 83 45; /* #14532D — badge seksi & ikon bulat */
+  --landing-forest-soft: 22 101 52; /* #166534 */
+  --landing-teal: 19 78 74; /* #134E4A — gradasi kartu sekunder */
+  --landing-teal-deep: 15 76 92; /* #0F4C5C */
+  /* Teks gelap konstan di atas kartu terang (lime/putih) — tetap #111827
+   * walau mode gelap, karena latarnya selalu terang. */
+  --landing-ink: 17 24 39; /* #111827 */
+  --landing-obsidian: 24 24 27; /* #18181B — kartu UI gelap (mockup aplikasi) */
+  --landing-muted: 107 114 128; /* #6B7280 — logo partner & border */
 }
 
 .dark {
@@ -292,14 +300,23 @@
   --danger-border: 153 27 27;
   --danger-solid: 220 38 38;
 
-  /* --- Landing page publik — varian gelap (navy pekat, landing_page_design.md) --- */
-  --landing-hero-start: 8 47 107; /* #082F6B */
-  --landing-hero-mid: 15 76 156; /* #0F4C9C */
-  --landing-hero-sky: 22 58 110; /* #163A6E */
-  --landing-card-muted: 22 29 43; /* #161D2B */
-  --landing-card-blue: 29 78 216; /* #1D4ED8 */
-  --landing-lime: 132 204 22; /* #84CC16 */
-  --landing-dark: 5 7 10; /* #05070A */
+  /* --- Landing page publik — varian gelap (kanvas hijau malam) --- */
+  --landing-canvas: 9 14 11; /* #090E0B */
+  --landing-surface: 20 29 23; /* #141D17 */
+  --landing-text: 236 253 245; /* #ECFDF5 */
+  --landing-text-muted: 167 176 170; /* #A7B0AA */
+  --landing-hairline: 42 58 50; /* #2A3A32 */
+  --landing-lime: 163 230 21; /* #A3E615 */
+  --landing-lime-bright: 190 242 100; /* #BEF264 */
+  --landing-lime-mid: 132 204 22; /* #84CC16 */
+  --landing-lime-deep: 101 163 13; /* #65A30D */
+  --landing-forest: 20 83 45; /* #14532D */
+  --landing-forest-soft: 34 120 64; /* #227840 — lebih terang agar terbaca */
+  --landing-teal: 19 78 74; /* #134E4A */
+  --landing-teal-deep: 15 76 92; /* #0F4C5C */
+  --landing-ink: 17 24 39; /* #111827 — teks di atas kartu terang (konstan) */
+  --landing-obsidian: 24 24 27; /* #18181B */
+  --landing-muted: 148 163 155; /* #94A39B */
 }
 
 @layer utilities {

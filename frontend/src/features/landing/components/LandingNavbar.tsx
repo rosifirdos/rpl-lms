@@ -1,10 +1,14 @@
 /**
  * features/landing/components/LandingNavbar.tsx
  *
- * Navbar overlay landing page (landing_page_design.md §5 Seksi 1):
- * - Kiri: brand E-Learning Kampus + label RPL 2026.
- * - Tengah (desktop ≥ 768px): tautan anchor ke section landing.
- * - Kanan: pengalih tema bergaya hero + CTA pill "Masuk" → /login.
+ * Navbar sticky landing page (design-landing-page-baru.md §5.1):
+ * - Kiri: logo mark geometrik lime + wordmark "E-Learning Kampus".
+ * - Tengah (desktop ≥ 768px): tautan anchor section.
+ * - Kanan: pengalih tema + CTA pill "Masuk" → /login.
+ *
+ * Navbar melekat di atas viewport (sticky top-0). Di puncak halaman ia
+ * menyatu dengan kanvas; setelah digulir, latar solid + garis bawah tipis
+ * dipasang agar tetap terbaca.
  *
  * Mobile (< 768px): navigasi diringkas menjadi drawer — dibuka tombol
  * hamburger 44×44px, ditutup via Escape, klik backdrop, atau setelah
@@ -20,8 +24,24 @@ import { useThemeStore } from '../../../stores/themeStore';
 import { LANDING_NAV_LINKS } from '../landingContent';
 import { LandingLinkButton } from './LandingLinkButton';
 
-/** Tombol pengalih tema bergaya hero (teks putih di atas gradasi biru). */
-function HeroThemeToggle() {
+/** Ambang scroll (px) sebelum navbar memasang latar solid. */
+const SCROLL_THRESHOLD_PX = 8;
+
+/** Logo mark geometrik (lime + hijau hutan) — dekoratif. */
+function BrandMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-landing-forest"
+    >
+      <span className="absolute h-5 w-5 rotate-45 rounded-[4px] bg-landing-lime" />
+      <span className="absolute h-2 w-2 rounded-full bg-landing-ink" />
+    </span>
+  );
+}
+
+/** Tombol pengalih tema bergaya kanvas landing. */
+function LandingThemeToggle() {
   const theme = useThemeStore((s) => s.theme);
   const toggleTheme = useThemeStore((s) => s.toggleTheme);
   const isDark = theme === 'dark';
@@ -33,7 +53,7 @@ function HeroThemeToggle() {
       onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/40 text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-landing-hairline text-landing-text transition-colors hover:bg-landing-text/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest"
     >
       <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
         {isDark ? 'light_mode' : 'dark_mode'}
@@ -44,12 +64,21 @@ function HeroThemeToggle() {
 
 /** Kelas bersama tautan navbar desktop & drawer mobile. */
 const NAV_LINK_CLASSES =
-  'inline-flex min-h-[44px] items-center rounded-lg px-3 text-[13px] font-semibold uppercase tracking-[0.06em] text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+  'inline-flex min-h-[44px] items-center rounded-full px-3 text-[13px] font-medium text-landing-text-muted transition-colors hover:bg-landing-text/5 hover:text-landing-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest';
 
 export function LandingNavbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const firstDrawerLinkRef = useRef<HTMLAnchorElement>(null);
   const everOpenedRef = useRef(false);
+
+  // Deteksi scroll: navbar melayang memasang latar solid + garis bawah.
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > SCROLL_THRESHOLD_PX);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Escape menutup drawer mobile (navigasi keyboard).
   useEffect(() => {
@@ -61,9 +90,8 @@ export function LandingNavbar() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [menuOpen]);
 
-  // Fokus pindah ke tautan pertama drawer saat terbuka (navigasi keyboard),
-  // dan dikembalikan ke tombol hamburger saat drawer ditutup — hanya setelah
-  // drawer pernah dibuka (bukan saat mount awal).
+  // Fokus pindah ke tautan pertama drawer saat terbuka dan dikembalikan ke
+  // tombol hamburger saat ditutup — hanya setelah drawer pernah dibuka.
   useEffect(() => {
     if (menuOpen) {
       everOpenedRef.current = true;
@@ -88,28 +116,29 @@ export function LandingNavbar() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="relative z-40">
+    <header
+      className={`sticky top-0 z-40 transition-[background-color,border-color,box-shadow] duration-300 ${
+        scrolled
+          ? 'border-b border-landing-hairline bg-landing-canvas/90 shadow-sm backdrop-blur-md'
+          : 'border-b border-transparent bg-transparent'
+      }`}
+    >
       <nav
         aria-label="Navigasi utama"
-        className="mx-auto flex w-full max-w-7xl items-center justify-between gap-space-sm px-4 py-4 sm:px-6 lg:px-8"
+        className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-space-sm px-4 py-4 sm:px-6 lg:px-8"
       >
         {/* Brand */}
         <Link
           to="/"
           onClick={closeMenu}
-          className="flex min-h-[44px] items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="flex min-h-[44px] items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white"
-          >
-            <span className="material-symbols-outlined text-[24px]">school</span>
-          </span>
+          <BrandMark />
           <span className="flex flex-col leading-tight">
-            <span className="text-[15px] font-bold tracking-tight text-white">
+            <span className="text-[15px] font-bold tracking-tight text-landing-text">
               E-Learning Kampus
             </span>
-            <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-white/85">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-landing-forest-soft">
               RPL 2026
             </span>
           </span>
@@ -127,7 +156,7 @@ export function LandingNavbar() {
         </ul>
 
         <div className="flex items-center gap-space-sm">
-          <HeroThemeToggle />
+          <LandingThemeToggle />
           <LandingLinkButton
             to="/login"
             icon={
@@ -148,7 +177,7 @@ export function LandingNavbar() {
             aria-expanded={menuOpen}
             aria-controls="landing-mobile-menu"
             aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:hidden"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-landing-text transition-colors hover:bg-landing-text/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest md:hidden"
           >
             <span className="material-symbols-outlined text-[24px]" aria-hidden="true">
               {menuOpen ? 'close' : 'menu'}
@@ -167,7 +196,7 @@ export function LandingNavbar() {
           />
           <div
             id="landing-mobile-menu"
-            className="absolute inset-x-0 top-full z-40 border-t border-white/15 bg-landing-hero-start/95 px-4 pb-4 pt-2 backdrop-blur-md md:hidden"
+            className="absolute inset-x-0 top-full z-40 border-t border-landing-hairline bg-landing-canvas/95 px-4 pb-4 pt-2 backdrop-blur-md md:hidden"
           >
             <ul className="flex flex-col">
               {LANDING_NAV_LINKS.map((link, index) => (
