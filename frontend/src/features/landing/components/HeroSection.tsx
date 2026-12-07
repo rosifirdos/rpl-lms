@@ -2,7 +2,7 @@
  * features/landing/components/HeroSection.tsx
  *
  * Hero landing page (design-landing-page-baru.md §5.2):
- * - Kolom kiri: badge kecil, headline 3 baris dengan sorotan hijau,
+ * - Kolom kiri: headline 3 baris dengan sorotan hijau,
  *   sub-headline, grup CTA (pill lime + tombol "Pelajari Fitur" bergaya
  *   "Watch Video"), divider tipis, dan dua baris pill tag kategori.
  * - Kolom kanan: HeroVisual (kartu mahasiswa/dosen + widget mengambang).
@@ -24,14 +24,9 @@ export function HeroSection() {
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-10">
         {/* Kolom kiri — teks & CTA */}
         <div className="animate-landing-fade-up flex flex-col items-start">
-          <span className="inline-flex items-center gap-2 rounded-full border border-landing-hairline bg-landing-surface px-3.5 py-1.5 text-[12px] font-medium text-landing-text-muted">
-            <span className="h-2 w-2 rounded-full bg-landing-lime" aria-hidden="true" />
-            Sistem Pembelajaran Daring • RPL 2026
-          </span>
-
           <h1
             id="landing-hero-title"
-            className="mt-5 text-display-landing text-landing-text"
+            className="text-display-landing text-landing-text"
           >
             Pembelajaran Kampus Terstruktur,{' '}
             <span className="text-landing-forest-soft">Lebih Cerdas</span>
