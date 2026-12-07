@@ -11,11 +11,13 @@ E-Learning Kampus adalah sistem manajemen pembelajaran daring (*Learning Managem
 
 Ruang lingkup sistem sengaja dipisahkan dari modul administrasi kampus (SIA, PMB, KRS manual, KHS, transkrip, sidang). Peran disederhanakan menjadi **3 role tunggal**: Admin, Dosen, dan Mahasiswa. Enrollment mahasiswa ke kelas dilakukan langsung oleh Admin tanpa proses KRS.
 
+Di depan aplikasi tersedia **landing page publik** (Fase 0) sebagai pintu masuk: ringkasan fitur, alur belajar, tiga peran, informasi biaya, dan FAQ. Aplikasi (frontend *static build* + backend *serverless*) dideploy ke **Vercel** melalui satu berkas `vercel.json`.
+
 ### Fitur yang tersedia
 
 | Modul | Cakupan | Status |
 | --- | --- | --- |
-| **Autentikasi & Sesi** | Login multi-kredensial (username/email/NIM/NIDN/NIP), JWT access + refresh token, logout/revocation | ✅ Full-stack |
+| **Autentikasi & Sesi** | Login multi-kredensial (username/email/NIM/NIDN/NIP), JWT access + refresh token, logout/revocation, ganti kata sandi mandiri; pemulihan kata sandi diarahkan ke administrator | ✅ Full-stack |
 | **Profil Pengguna** | Data identitas, kontak, bio, avatar privat (JPG/PNG maks 2MB), ganti kata sandi | ✅ Full-stack |
 | **Manajemen Pengguna** | CRUD akun, filter role/status, reset password, status `ACTIVE`/`INACTIVE`/`SUSPENDED` | ✅ Full-stack |
 | **Master Mata Kuliah** | CRUD, validasi SKS 1–6, penonaktifan tanpa menghapus riwayat kelas | ✅ Full-stack |
@@ -35,8 +37,9 @@ Ruang lingkup sistem sengaja dipisahkan dari modul administrasi kampus (SIA, PMB
 | **Monitoring Admin** | Agregat aktivitas lintas kelas, tabel kelas terpaginasi, feed aktivitas terbaru dari audit log | ✅ Full-stack |
 | **Konfigurasi Sistem** | Ambang kehadiran UTS/UAS & validasi berkas global, tersimpan di audit trail | ✅ Full-stack |
 | **Antarmuka UI** | Routing path-based React Router 6, guard RBAC klien, tema terang/gelap, responsif 375/768/1440 | ✅ Frontend |
+| **Landing Page Publik** | Halaman publik (`/`) — hero, fitur, alur belajar, peran, biaya, FAQ; animasi *reveal*/float, FAB bantuan, tanpa login | ✅ Frontend |
 
-> **Catatan status frontend:** seluruh halaman modul MVP 1–5 (dasbor, profil, admin, kelas, materi, presensi, tugas, kuis, ujian, rekap nilai, monitoring, timeline, notifikasi) terintegrasi penuh ke API backend dengan validasi kontrak Zod. Halaman *legacy* MVP 2 awal (`/kelas-saya`, `/ruang-kelas`, `/rekap-kehadiran`, `/kelola-kelas`, `/daftar-hadir-koreksi`, `/pemeriksaan-tugas`, dll.) masih memakai data *fixture* lokal dan tetap dapat dijangkau lewat bookmark lama; fungsinya telah digantikan halaman path-based terintegrasi (`/classes/...`).
+> **Catatan status frontend:** seluruh halaman modul MVP 1–5 (dasbor, profil, admin, kelas, materi, presensi, tugas, kuis, ujian, rekap nilai, monitoring, timeline, notifikasi) terintegrasi penuh ke API backend dengan validasi kontrak Zod. Halaman *legacy* MVP 2 awal (`/kelas-saya`, `/ruang-kelas`, `/rekap-kehadiran`, `/kelola-kelas`, `/daftar-hadir-koreksi`, `/pemeriksaan-tugas`, dll.) masih memakai data *fixture* lokal dan tetap dapat dijangkau lewat bookmark lama; fungsinya telah digantikan halaman path-based terintegrasi (`/classes/...`). Landing page publik (`/`) dan halaman auth (`/login`, `/forgot-password`, `/reset-password`) berada di depan gerbang autentikasi; tautan **Lupa kata sandi?** kini mengarahkan pengguna menghubungi administrator.
 
 ## Arsitektur
 
@@ -49,7 +52,9 @@ Ruang lingkup sistem sengaja dipisahkan dari modul administrasi kampus (SIA, PMB
 | Autentikasi | JWT (access + refresh token) + bcryptjs |
 | Validasi | Zod |
 | Keamanan HTTP | Helmet, CORS terproteksi, express-rate-limit |
-| Upload Berkas | Multer + penyimpanan privat di luar web root (BR-009) |
+| Upload Berkas | Multer + driver penyimpanan privat **disk** (dev/test) atau **Vercel Blob `access: private`** (produksi, aktif saat `BLOB_READ_WRITE_TOKEN` terisi) — selalu di luar web root (BR-009) |
+| Email | Nodemailer — transport `smtp` (produksi) / `log` (dev) / `memory` (test) |
+| Deployment | Vercel — frontend *static build* + backend *serverless* (`vercel.json`) |
 | Frontend | React 18 + TypeScript 5.9 + Vite 5 |
 | Routing | React Router 6 (path-based, guard `RequireAuth`/`RequireRole`) |
 | Styling | Tailwind CSS 3.4 (design token kustom) |
@@ -58,8 +63,9 @@ Ruang lingkup sistem sengaja dipisahkan dari modul administrasi kampus (SIA, PMB
 | State Sesi | Store kompatibel-Zustand berbasis `useSyncExternalStore` |
 | Validasi Kontrak | Zod — skema respons API divalidasi *fail-closed* (`E_CONTRACT`) |
 | Form | React Hook Form + resolver Zod |
+| Landing Page | Publik (Fase 0) — hero, fitur, alur, peran, biaya, FAQ; animasi *reveal*/float |
 | Pengujian Backend | Node.js native test runner + embedded-postgres |
-| Pengujian Frontend | Vitest + Testing Library + MSW (57 file, 579 test) · E2E Playwright |
+| Pengujian Frontend | Vitest + Testing Library + MSW (unit/integrasi/kontrak) · E2E Playwright |
 
 ## Struktur Repositori
 
@@ -87,8 +93,9 @@ rpl-lms/
 │   │   │                          # assignments, submissions, timeline, quizzes,
 │   │   │                          # notifications, exams, monitoring, config,
 │   │   │                          # dashboard, audit-log
-│   │   └── utils/                 # apiResponse, errors, password, token, storage, ownership, csv
-│   ├── storage/private/           # Berkas privat: avatars, materials, submissions
+│   │   └── utils/                 # apiResponse, errors, password, token, storage,
+│   │                              # fileStore (driver disk/blob), mailer, emailTemplates, csv
+│   ├── storage/private/           # Berkas privat (driver disk): avatars, materials, submissions
 │   └── tests/                     # Suite pengujian backend (MVP 1–5)
 ├── frontend/
 │   ├── src/
@@ -106,7 +113,8 @@ rpl-lms/
 │   │   │   ├── notifications/     # NotificationsPage (filter, read-all, deep-link)
 │   │   │   ├── dashboard/         # Dasbor kontekstual Admin/Dosen/Mahasiswa
 │   │   │   ├── profile/           # ProfilePage (kontak, avatar, kata sandi)
-│   │   │   ├── auth/              # LoginPage, ResetPasswordPage
+│   │   │   ├── landing/           # LandingPage publik: hero, fitur, peran, biaya, FAQ
+│   │   │   ├── auth/              # LoginPage, ForgotPassword, ResetPassword, ContactAdminDialog
 │   │   │   └── (mahasiswa/, dosen/, akademik/, kelas/, shell/)  # halaman legacy MVP 2 (fixture)
 │   │   ├── routes/                # Pohon rute React Router 6 + RequireAuth/RequireRole + legacy adapter
 │   │   ├── services/              # api.ts (Axios) + endpoints/ per modul (parseContract Zod)
@@ -122,7 +130,11 @@ rpl-lms/
 │   │   ├── contracts/             # (di integration) validasi skema Zod vs fixture
 │   │   ├── mocks/                 # Fixture MSW + handler
 │   │   └── e2e/                   # Playwright (auth, admin, materi, presensi)
+│   ├── public/
+│   │   ├── docs/                  # buku-panduan-elearning-kampus.pdf (panduan mahasiswa)
+│   │   └── designs/               # Mockup HTML UI (dasbor, kelas, presensi, dst.)
 │   ├── index.html
+│   ├── .env.example               # VITE_HELPDESK_URL
 │   ├── tailwind.config.js
 │   ├── playwright.config.ts
 │   └── vite.config.js             # Proxy /api → http://localhost:5000
@@ -135,6 +147,10 @@ rpl-lms/
 ├── DESIGN_SYSTEM.md               # Design system dan token
 ├── QA_TESTING_GUIDE.md            # Panduan pengujian
 ├── IMPLEMENTATION_PLAN_MVP1..5_*.md # Rencana & status implementasi per MVP (backend/frontend)
+├── IMPLEMENTATION_PLAN_FRONTEND_MVP1-5.md # Ringkasan rencana frontend lintas MVP
+├── landing_page_design.md         # Referensi desain landing page
+├── design-landing-page-baru.md    # Panduan art-direction landing page (ADINSY)
+├── vercel.json                    # Konfigurasi deploy (static build + serverless)
 └── COLLABORATION_GUIDE.md         # Panduan kolaborasi tim
 ```
 
@@ -197,6 +213,17 @@ Sesuaikan variabel berikut di `backend/.env`:
 | `JWT_REFRESH_SECRET` | — | Secret refresh token, minimal 32 karakter |
 | `JWT_REFRESH_EXPIRES_IN` | `7d` | Masa berlaku refresh token |
 | `CORS_ORIGIN` | `http://localhost:3000,http://localhost:5173` | Daftar origin yang diizinkan (dipisah koma) |
+| `BLOB_READ_WRITE_TOKEN` | — | Token Vercel Blob; bila terisi, berkas privat memakai driver `blob` (produksi) alih-alih `disk` |
+| `VERCEL` | *otomatis* | Di-set otomatis Vercel; mengarahkan storage ke direktori sementara serverless |
+| `MAIL_TRANSPORT` | `log` | Transport email: `smtp` (produksi) / `log` (dev) / `memory` (test) |
+| `SMTP_HOST` | — | Host SMTP; **wajib** bila transport `smtp` (startup gagal bila kosong) |
+| `SMTP_PORT` | `587` | Port SMTP |
+| `SMTP_SECURE` | `false` | `true` untuk koneksi TLS implisit (mis. port 465) |
+| `SMTP_USER` / `SMTP_PASS` | — | Kredensial SMTP |
+| `MAIL_FROM` | `no-reply@elearning.local` | Alamat pengirim email |
+| `FRONTEND_URL` | `http://localhost:5173` | Basis URL frontend untuk menyusun tautan (mis. reset kata sandi) |
+| `PASSWORD_RESET_TTL_MINUTES` | `30` | Umur token reset kata sandi (5–120 menit) |
+| `MAX_SUBMISSION_SIZE_MB` | `10` | Batas berkas jawaban tugas (5–10 MB; di luar rentang ditolak saat startup) |
 
 **Setup database:**
 ```bash
@@ -255,6 +282,34 @@ node scripts/run-pg.js
 ```
 
 Sesuaikan `DATABASE_URL` menjadi `postgresql://postgres:password@localhost:5433/rpl_lms?schema=public`, lalu jalankan migrasi dan seeder.
+
+### 5. Konfigurasi Frontend
+
+Frontend membaca variabel `VITE_*` dari `frontend/.env` (lihat `frontend/.env.example`):
+
+| Variabel | Default | Keterangan |
+| --- | --- | --- |
+| `VITE_HELPDESK_URL` | *(kosong)* | URL portal Helpdesk IT kampus. Bila kosong, aplikasi menampilkan dialog bantuan in-app (tidak pernah menautkan domain placeholder) |
+
+### 6. Deployment (Vercel)
+
+Repo menyertakan `vercel.json` yang membangun frontend sebagai *static build* dan backend sebagai *serverless function* dalam satu proyek:
+
+- Frontend: `frontend` → `@vercel/static-build` (output `dist`).
+- Backend: `backend/src/server.js` → `@vercel/node`; rute `/api/*` dan `/health` diarahkan ke backend, sisanya dilayani frontend (SPA fallback).
+- Aset statis root (`/docs/*.pdf`, `/designs/*.html`, `favicon`) ikut dilayani dari output build.
+
+Isi Environment Variables di dashboard Vercel (Production & Preview): `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CORS_ORIGIN` (domain produksi), `BLOB_READ_WRITE_TOKEN`, `MAIL_TRANSPORT=smtp` beserta `SMTP_*`/`MAIL_FROM`, dan `FRONTEND_URL` (domain publik). `VERCEL` di-set otomatis oleh platform.
+
+### 7. Aset Publik & Buku Panduan
+
+Setelah build, aset statis berikut dapat diakses tanpa login:
+
+- **Buku Panduan Mahasiswa** — `/docs/buku-panduan-elearning-kampus.pdf` (12 halaman, Edisi 2026/2027). Sumber: `frontend/public/docs/`.
+- Di dalam aplikasi, mahasiswa juga dapat membuka menu **Panduan Belajar** (`/panduan-belajar`) yang memuat panduan interaktif serta tombol unduh PDF yang sama.
+- **Mockup desain HTML** — `/designs/*.html` (dasbor, kelas, presensi, dst.). Sumber: `frontend/public/designs/`.
+
+> Catatan: buku panduan saat ini tersedia untuk **Mahasiswa**. Panduan operasional Admin & Dosen berada di dokumen proyek (`README`, `QA_TESTING_GUIDE.md`, `COLLABORATION_GUIDE.md`).
 
 ## Script Berguna
 
@@ -332,7 +387,7 @@ Frontend diuji dengan **Vitest + Testing Library + MSW** (jaringan di-*mock* seh
 ```bash
 cd frontend
 npm run typecheck        # tsc --noEmit
-npm run test             # 57 file, 579 test
+npm run test             # Vitest (unit + integrasi + kontrak)
 npm run test:e2e         # Playwright (butuh backend berjalan)
 ```
 
@@ -341,7 +396,7 @@ Cakupan suite:
 - **Unit** — helper murni: format angka/tanggal, meta kuis/ujian/nilai/monitoring, masking diff audit, validasi filter.
 - **Integrasi** (RTL + MSW) — render halaman per modul: auth, dasbor, admin (pengguna, mata kuliah, kelas, enrollment, jejak audit, konfigurasi, monitoring), kelas & materi, presensi, tugas, kuis, ujian & gatekeeping, rekap nilai & ekspor, timeline, notifikasi — termasuk state loading/error/empty, RBAC 403, dan paginasi.
 - **Kontrak** — skema Zod divalidasi terhadap fixture MSW; payload yang melanggar kontrak gagal tertutup (*fail-closed*, `E_CONTRACT`), tidak pernah dirender sebagai data.
-- **E2E (Playwright)** — skenario lintas halaman: auth, admin, materi, presensi (`tests/e2e/`).
+- **E2E (Playwright)** — skenario lintas halaman: auth, **landing page**, admin, materi, presensi (`tests/e2e/`).
 
 ## Akun Bawaan Seeder
 
@@ -407,7 +462,9 @@ Seluruh endpoint menggunakan path flat `/api/...` (bukan `/api/v1/...`). Format 
 | `POST` | `/api/auth/login` | Login multi-kredensial & pembuatan sesi | Publik |
 | `POST` | `/api/auth/refresh` | Perpanjang access token | Publik |
 | `POST` | `/api/auth/logout` | Cabut refresh token | Terotentikasi (opsional) |
-| `POST` | `/api/auth/forgot-password` | Pengajuan reset kata sandi | Publik |
+| `POST` | `/api/auth/forgot-password` | Pengajuan reset kata sandi (pesan generik anti-enumerasi) | Publik |
+| `POST` | `/api/auth/reset-password/validate` | Verifikasi token reset (pra-cek dari halaman reset) | Publik |
+| `POST` | `/api/auth/reset-password` | Selesaikan reset kata sandi dengan token | Publik |
 | `PUT` | `/api/auth/change-password` | Ganti kata sandi dengan verifikasi sandi lama | Terotentikasi |
 
 ### Profil
@@ -641,7 +698,10 @@ Enum: `UserRole`, `UserStatus`, `Semester`, `ExamType`, `AttendanceStatus`, `Pre
 - ✅ **MVP 5** — Ujian UTS/UAS & gatekeeping *fail-closed* (eligibility, attempt, monitoring, penilaian), rekap nilai & kehadiran + ekspor CSV, monitoring aktivitas Admin, ambang kehadiran dinamis, jejak audit (filter, diff masking, ekspor).
 - ✅ **Hardening** — Audit state UI/responsif/aksesibilitas/keamanan seluruh halaman MVP 5: tabel → kartu pada layar sempit (`useCompactView`), `aria-live` status dinamis, detail kelayakan teraksesibel screen reader, gating query per peran; validasi kontrak Zod *fail-closed* di seluruh endpoint.
 - 🟡 Halaman *legacy* MVP 2 (`/kelas-saya`, `/ruang-kelas`, `/rekap-kehadiran`, `/kelola-kelas`, `/daftar-hadir-koreksi`, `/pemeriksaan-tugas`, dll.) masih memakai *fixture* lokal; fungsinya telah digantikan halaman path-based terintegrasi dan menunggu penghapusan.
-- ✅ Pengujian frontend: Vitest + RTL + MSW (57 file, 579 test) dan E2E Playwright; `npm run typecheck` dan `npm run build` hijau.
+- ✅ **Landing Page Publik (Fase 0)** — halaman publik di `/` (hero, fitur, alur 16 pertemuan, peran, biaya, FAQ) dengan animasi *reveal*/float, navbar responsif, dan FAB bantuan; pengunjung anonim melihat landing, sesi aktif langsung dialihkan ke `/dashboard`.
+- ✅ **Auth UX** — login diselaraskan dengan landing page (tautan kembali ke landing), dan **Lupa kata sandi** mengarahkan ke dialog **Hubungi Admin** (administrator yang mereset kata sandi).
+- ✅ **Deployment** — produksi berjalan di Vercel (`vercel.json`), termasuk penyimpanan berkas privat via Vercel Blob dan pelayanan aset statis root.
+- ✅ Pengujian frontend: Vitest + RTL + MSW (unit/integrasi/kontrak) dan E2E Playwright; `npm run typecheck` dan `npm run build` hijau.
 
 ## Roadmap
 
@@ -652,6 +712,7 @@ Enum: `UserRole`, `UserStatus`, `Semester`, `ExamType`, `AttendanceStatus`, `Pre
 | **MVP 3** | Tugas, Validasi File, Submission, Penilaian 0–100 — ✅ selesai (backend + frontend) |
 | **MVP 4** | Central Timeline, Kuis, Notifikasi — ✅ selesai (backend + frontend) |
 | **MVP 5** | UTS/UAS, Gatekeeping Presensi ≥70%, Rekap Nilai, Monitoring, Audit Lanjutan — ✅ selesai (backend + frontend, termasuk hardening & sinkronisasi RTM) |
+| **Landing & Deploy** | Landing page publik (Fase 0), penyelarasan halaman auth, dan deployment Vercel + penyimpanan Vercel Blob — ✅ selesai |
 | **Lanjutan** | Penghapusan halaman legacy MVP 2 ber-fixture, ekspor XLSX rekap nilai (menunggu `exceljs` backend), eksekusi QA manual sesuai `TEST_PLAN.md` |
 
 ## Dokumen Referensi
@@ -668,6 +729,10 @@ Enum: `UserRole`, `UserStatus`, `Semester`, `ExamType`, `AttendanceStatus`, `Pre
 - [`IMPLEMENTATION_PLAN_MVP1_FRONTEND.md`](IMPLEMENTATION_PLAN_MVP1_FRONTEND.md) s.d. [`IMPLEMENTATION_PLAN_MVP5_FRONTEND.md`](IMPLEMENTATION_PLAN_MVP5_FRONTEND.md) — Rencana & status frontend per MVP (MVP 5: Fase 1–6 ✅)
 - [`QA_TESTING_GUIDE.md`](QA_TESTING_GUIDE.md) — Panduan pengujian QA
 - [`COLLABORATION_GUIDE.md`](COLLABORATION_GUIDE.md) — Panduan kolaborasi tim
+- [`IMPLEMENTATION_PLAN_FRONTEND_MVP1-5.md`](IMPLEMENTATION_PLAN_FRONTEND_MVP1-5.md) — Ringkasan rencana & status frontend lintas MVP
+- [`landing_page_design.md`](landing_page_design.md) — Referensi desain landing page
+- [`design-landing-page-baru.md`](design-landing-page-baru.md) — Panduan art-direction landing page (ADINSY)
+- [`vercel.json`](vercel.json) — Konfigurasi deployment (static build + serverless)
 - [`backend/README.md`](backend/README.md) — Dokumentasi teknis backend
 - [`backend/docs/openapi.yaml`](backend/docs/openapi.yaml) — Spesifikasi OpenAPI 3.0 (v1.5.0)
 
