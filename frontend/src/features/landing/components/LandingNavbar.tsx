@@ -28,7 +28,7 @@ import { LandingLinkButton } from './LandingLinkButton';
 const SCROLL_THRESHOLD_PX = 8;
 
 /** Logo mark geometrik (lime + hijau hutan) — dekoratif. */
-function BrandMark() {
+export function BrandMark() {
   return (
     <span
       aria-hidden="true"
@@ -41,7 +41,7 @@ function BrandMark() {
 }
 
 /** Tombol pengalih tema bergaya kanvas landing. */
-function LandingThemeToggle() {
+export function LandingThemeToggle() {
   const theme = useThemeStore((s) => s.theme);
   const toggleTheme = useThemeStore((s) => s.toggleTheme);
   const isDark = theme === 'dark';
