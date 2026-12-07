@@ -2,6 +2,7 @@
 import AppShell from '../../components/AppShell';
 import { useToast } from '@features/hooks/useToast';
 import Toast from '@features/components/Toast';
+import HelpdeskLink from '../helpdesk/HelpdeskLink';
 
 export default function PanduanBelajar({ onRoleChange, onNavigate, activeRole = 'mahasiswa' }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -134,14 +135,14 @@ export default function PanduanBelajar({ onRoleChange, onNavigate, activeRole = 
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => showToast('Memulai pengunduhan Buku Pedoman Mahasiswa E-Learning Kampus (PDF 4.2 MB)...')}
+          <a
+            href="/docs/buku-panduan-elearning-kampus.pdf"
+            download="Buku-Panduan-Mahasiswa-E-Learning-Kampus.pdf"
             className="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary/90 transition-all shadow-md flex items-center gap-2 self-start md:self-center shrink-0"
           >
             <span className="material-symbols-outlined text-[20px]">download</span>
             <span>Unduh Buku Panduan (PDF)</span>
-          </button>
+          </a>
         </div>
       </div>
 
@@ -232,15 +233,10 @@ export default function PanduanBelajar({ onRoleChange, onNavigate, activeRole = 
           </div>
         </div>
 
-        <a
-          href="https://helpdesk.kampus.ac.id"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-md text-label-md font-semibold transition-all border border-outline-variant/30 flex items-center gap-1.5 shrink-0 shadow-sm"
-        >
-          <span className="material-symbols-outlined text-[18px]">open_in_new</span>
-          <span>Buka Tiket Helpdesk Kampus</span>
-        </a>
+        <HelpdeskLink className="px-5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-md text-label-md font-semibold transition-all border border-outline-variant/30 flex items-center gap-1.5 shrink-0 shadow-sm">
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">support_agent</span>
+          <span>Hubungi Helpdesk Kampus</span>
+        </HelpdeskLink>
       </div>
     </AppShell>
   );
