@@ -15,6 +15,7 @@
  * - Kanvas `landing-canvas` hangat dengan gumpalan gradasi lime/teal.
  * - Header brand geometrik + pengalih tema bergaya landing.
  * - Kolom kiri bernuansa hero, kolom kanan kartu form bertepi tipis.
+ * - Tautan "Kembali ke halaman utama" di atas judul kartu form.
  * - Aksen lime untuk CTA utama dan token `landing-*` agar selaras dengan
  *   navbar, hero, dan footer landing — termasuk di mode gelap.
  */
@@ -194,6 +195,16 @@ export default function LoginPage() {
           {/* Kolom kanan — kartu form masuk. */}
           <div className="w-full">
             <div className="mx-auto w-full max-w-md rounded-3xl border border-landing-hairline bg-landing-surface p-6 shadow-xl sm:p-8">
+              <Link
+                to="/"
+                className="mb-5 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg text-[13px] font-semibold text-landing-text-muted transition-colors hover:text-landing-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest"
+              >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                  arrow_back
+                </span>
+                Kembali ke halaman utama
+              </Link>
+
               <div className="mb-6">
                 <span
                   aria-hidden="true"
