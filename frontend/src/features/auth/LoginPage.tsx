@@ -30,6 +30,7 @@ import { HttpApiError } from '../../types/api';
 import { cn } from '../../utils/cn';
 import { BrandMark, LandingThemeToggle } from '../landing/components/LandingNavbar';
 import { HERO_TAG_ROWS } from '../landing/landingContent';
+import ContactAdminDialog from './ContactAdminDialog';
 
 const REMEMBER_IDENTIFIER_KEY = 'elearning.identifier';
 
@@ -50,6 +51,7 @@ export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
+  const [showPasswordHelp, setShowPasswordHelp] = useState(false);
   const [formError, setFormError] = useState('');
   const identifierId = useId();
   const passwordId = useId();
@@ -348,7 +350,8 @@ export default function LoginPage() {
                   </label>
                   <button
                     type="button"
-                    onClick={() => navigate('/forgot-password')}
+                    onClick={() => setShowPasswordHelp(true)}
+                    aria-haspopup="dialog"
                     className="text-sm font-semibold text-landing-forest-soft transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-forest"
                   >
                     Lupa kata sandi?
@@ -380,6 +383,12 @@ export default function LoginPage() {
           </div>
         </div>
       </main>
+
+      {/* Arahan pemulihan kata sandi lewat administrator (tanpa alur mandiri). */}
+      <ContactAdminDialog
+        open={showPasswordHelp}
+        onClose={() => setShowPasswordHelp(false)}
+      />
     </div>
   );
 }

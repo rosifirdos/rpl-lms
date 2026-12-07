@@ -81,4 +81,22 @@ describe('Halaman Login (integrasi API)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/berstatus ditangguhkan \(SUSPENDED\)/i);
     expect(useAuthStore.getState().status).toBe('anonymous');
   });
+
+  it('"Lupa kata sandi?" membuka arahan menghubungi admin, bukan alur pemulihan mandiri', async () => {
+    const user = userEvent.setup();
+    renderLogin();
+
+    await user.click(screen.getByRole('button', { name: /lupa kata sandi\?/i }));
+
+    // Dialog arahan muncul dan halaman tetap di form login (tidak berpindah).
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent(/pemulihan kata sandi tidak dapat dilakukan sendiri/i);
+
+    // Kanal kontak admin ditampilkan sebagai tautan email.
+    const mailLink = screen.getByRole('link', { name: /hubungi admin/i });
+    expect(mailLink.getAttribute('href')).toContain('mailto:admin@lms.id');
+
+    // Masih di halaman login: tidak diarahkan ke /forgot-password.
+    expect(screen.getByRole('heading', { name: /masuk ke akun anda/i })).toBeInTheDocument();
+  });
 });
