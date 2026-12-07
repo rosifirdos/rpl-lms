@@ -150,11 +150,7 @@ export default function LoginPage() {
         <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
           {/* Kolom kiri — sapaan & ringkasan, hanya di layar lebar. */}
           <div className="hidden flex-col items-start lg:flex">
-            <p className="inline-flex items-center rounded-full border border-landing-hairline px-3.5 py-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-landing-text-muted">
-              Sistem Pembelajaran Daring
-            </p>
-
-            <h1 className="mt-5 text-display-landing text-landing-text">
+            <h1 className="text-display-landing text-landing-text">
               Selamat datang kembali di{' '}
               <span className="text-landing-forest-soft">
                 <span className="whitespace-nowrap">E-Learning</span> Kampus
