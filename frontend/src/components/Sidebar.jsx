@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect } from 'react';
 import { navSections } from '../features/shell/fixtures';
+import HelpdeskLink from '../features/helpdesk/HelpdeskLink';
 
 function NavItem({ item, isActive, onClick }) {
   const baseClass =
@@ -118,15 +119,10 @@ function Sidebar({ isOpen, activeRole = 'mahasiswa', onRoleChange, activeNavPath
         <div className="text-center font-caption text-caption text-outline">
           E-Learning Kampus v2.4 &bull; Standalone LMS
         </div>
-        <a
-          href="https://helpdesk.kampus.ac.id"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full min-h-[44px] flex items-center justify-center gap-space-xs py-space-xs rounded-lg bg-surface-container-high hover:bg-surface-bright text-secondary hover:text-on-surface transition-colors font-label-sm text-label-sm"
-        >
-          <span className="material-symbols-outlined text-[16px]">support_agent</span>
+        <HelpdeskLink className="w-full min-h-[44px] flex items-center justify-center gap-space-xs py-space-xs rounded-lg bg-surface-container-high hover:bg-surface-bright text-secondary hover:text-on-surface transition-colors font-label-sm text-label-sm">
+          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">support_agent</span>
           <span>IT Helpdesk Kampus</span>
-        </a>
+        </HelpdeskLink>
       </div>
     </aside>
   );

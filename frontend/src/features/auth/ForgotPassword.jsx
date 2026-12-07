@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ThemeToggle from '../../components/ThemeToggle';
 import { authApi } from '../../services/endpoints/auth';
+import HelpdeskLink from '../helpdesk/HelpdeskLink';
 
 /**
  * ForgotPassword — feature component (auth)
@@ -338,14 +339,9 @@ export default function ForgotPassword({ onNavigate, onBack }) {
                 <div className="pt-2">
                   <p className="font-body-sm text-xs text-outline">
                     Butuh bantuan langsung?{' '}
-                    <a
-                      href="https://helpdesk.kampus.ac.id"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-on-surface-variant hover:text-primary underline transition-colors"
-                    >
+                    <HelpdeskLink className="font-medium text-on-surface-variant hover:text-primary underline transition-colors">
                       Hubungi Helpdesk IT Kampus
-                    </a>
+                    </HelpdeskLink>
                   </p>
                 </div>
               </div>
