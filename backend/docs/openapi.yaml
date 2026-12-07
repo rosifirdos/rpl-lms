@@ -35,6 +35,8 @@ tags:
     description: Penerbitan dan pengelolaan tugas perkuliahan MVP 3
   - name: Submissions
     description: Pengumpulan jawaban mahasiswa dan penilaian skor 0â€“100 MVP 3
+  - name: Search
+    description: Pencarian global lintas data untuk komponen pencarian header
 
 components:
   securitySchemes:
@@ -2662,6 +2664,43 @@ components:
                 unread_count:
                   type: integer
                   minimum: 0
+
+    SearchResult:
+      type: object
+      required: [type, id, title, subtitle, link]
+      properties:
+        type:
+          type: string
+          enum: [class, material, assignment, quiz, exam, user, course]
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        subtitle:
+          type: string
+        link:
+          type: string
+          description: Path internal tujuan (mis. `/classes/{id}/assignments/{id}`).
+
+    SearchResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              required: [query, total, results]
+              properties:
+                query:
+                  type: string
+                total:
+                  type: integer
+                  minimum: 0
+                results:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/SearchResult'
 
 paths:
   /auth/login:
@@ -5410,3 +5449,42 @@ paths:
                 $ref: '#/components/schemas/ApiResponse'
         '404':
           description: Notifikasi tidak ditemukan atau bukan milik pengguna
+
+  /search:
+    get:
+      tags: [Search]
+      summary: Pencarian global lintas data (semua peran)
+      description: |
+        Mencari kelas, materi, tugas, kuis, ujian, serta (khusus admin)
+        pengguna dan mata kuliah dari satu endpoint. Hasil SELALU dibatasi
+        sesuai peran: mahasiswa hanya konten kelas yang diikuti dan sudah
+        dipublikasikan, dosen hanya konten kelas yang diampu, admin seluruh
+        data. Dipakai komponen pencarian di header seluruh dasbor.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 100
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+            default: 5
+      responses:
+        '200':
+          description: Hasil pencarian dibatasi peran
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+        '400':
+          description: Kata kunci tidak valid (kurang dari 2 karakter)
+        '401':
+          description: Tidak terautentikasi
