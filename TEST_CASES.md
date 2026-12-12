@@ -718,7 +718,7 @@ Dokumen ini memuat **Skenario Pengujian Tingkat Tinggi (*High-Level Test Scenari
   - Request ke-1 hingga ambang batas mengembalikan `401` (jika password salah).
   - Request yang melampaui kuota langsung mengembalikan HTTP Status `429 Too Many Requests`.
   - Pesan error: menyebutkan terlalu banyak percobaan autentikasi dan meminta menunggu beberapa menit.
-- **Actual Result**: `[PASS]` 429 Too Many Requests tercapai pada percobaan ke-18 dalam burst uji (limiter 20 req/15 menit, sudah terakumulasi dari login test sebelumnya); pesan="Terlalu banyak percobaan autentikasi. Untuk keamanan, akun Anda distegankan selama 15 menit."; urutan status: 401,401,401,401,401,401,401,401,401,401,401,401,401,401,401,401,401,429,429,429
+- **Actual Result**: `[PASS]` 429 Too Many Requests tercapai pada percobaan ke-18 dalam burst uji (limiter 20 req/15 menit, sudah terakumulasi dari login test sebelumnya); pesan="Terlalu banyak percobaan autentikasi. Untuk keamanan, akun Anda ditangguhkan selama 15 menit."; urutan status: 401,401,401,401,401,401,401,401,401,401,401,401,401,401,401,401,401,429,429,429
 
 ---
 
@@ -840,7 +840,7 @@ Pesan error aktual yang setara secara semantik namun berbeda redaksi dari dokume
 ### 5.4 Catatan Eksekusi & Penyesuaian Prasyarat
 
 1. **Konflik urutan antar test case pada dokumen**: TC-CRSE-03 menonaktifkan `TIF101`, padahal TC-CLSS-01 membutuhkan `TIF101` aktif sebagai prasyarat. Eksekusi nyata memakai course aktif lain dari seeder (`TIF102`) sebagai prasyarat TC-CLSS-01 dan seterusnya — hasil tetap valid terhadap maksud skenario.
-2. **TC-SECR-02**: limiter login adalah 20 request/15 menit per IP dan kuota sudah terakumulasi oleh login test case sebelumnya pada window yang sama, sehingga `429 Too Many Requests` muncul pada percobaan ke-18 burst uji (pesan: `"Terlalu banyak percobaan autentikasi. Untuk keamanan, akun Anda distegankan selama 15 menit."`). Perilaku pembatasan terbukti bekerja.
+2. **TC-SECR-02**: limiter login adalah 20 request/15 menit per IP dan kuota sudah terakumulasi oleh login test case sebelumnya pada window yang sama, sehingga `429 Too Many Requests` muncul pada percobaan ke-18 burst uji (pesan: `"Terlalu banyak percobaan autentikasi. Untuk keamanan, akun Anda ditangguhkan selama 15 menit."`). Perilaku pembatasan terbukti bekerja.
 3. **Efek samping data uji (QA-prefixed)**: akun `qa.suspended.user` (SUSPENDED), `qa.dosen.baru` (dosen), course `TIF201`/`QA001`(ditolak)/`QA002`(ditolak), kelas `TI-QA1` (di-rename `TI-QA1-R` pada TC-AUDT-01) & `TI-QA-CAP1`, enrollment 2024001001 di kelas tersebut, 1 materi PDF pertemuan 1, 1 sesi presensi (OPEN→CLOSED) + 1 record HADIR, serta entri audit log terkait.
 4. **Perubahan password akun seeder**: TC-USER-04 mengganti password `2024001001` menjadi `KataSandiBaru!2026`. Upaya mengembalikan ke `password123` via API **ditolak policy password** (password seeder tidak memenuhi kebijakan kompleksitas API). Akun tetap dapat digunakan dengan password baru tersebut; sebaiknya tim developer menyelaraskan policy dengan nilai seeder.
 5. Berkas uji dibuat sintetis (PNG 450 KB, JPG 3,2 MB, PDF 2,5 MB, EXE 4 KB) — cukup untuk validasi filter tipe/ukuran Multer.

@@ -7,9 +7,13 @@ describe('Middleware errorHandler: malformed JSON payload', () => {
   let server;
   let baseUrl;
 
+  // Batas kecil (1kb) sengaja dipakai agar kasus `entity.too.large` dapat diuji
+  // tanpa mengirim payload besar.
+  const JSON_LIMIT = '1kb';
+
   before(async () => {
     const app = express();
-    app.use(express.json({ limit: '1mb' }));
+    app.use(express.json({ limit: JSON_LIMIT }));
     app.post('/json', (req, res) => {
       res.json({ success: true, data: req.body });
     });
@@ -42,5 +46,20 @@ describe('Middleware errorHandler: malformed JSON payload', () => {
     assert.equal(json.code, 'INVALID_JSON');
     assert.equal(json.errors, undefined);
     assert.match(json.message, /JSON tidak valid/i);
+  });
+
+  test('mengembalikan HTTP 413 PAYLOAD_TOO_LARGE saat body melebihi batas tanpa stack trace', async () => {
+    const res = await fetch(`${baseUrl}/json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // JSON valid namun melampaui limit `express.json` (1kb).
+      body: JSON.stringify({ data: 'a'.repeat(2048) }),
+    });
+    const json = await res.json();
+
+    assert.equal(res.status, 413);
+    assert.equal(json.success, false);
+    assert.equal(json.code, 'PAYLOAD_TOO_LARGE');
+    assert.equal(json.errors, undefined);
   });
 });

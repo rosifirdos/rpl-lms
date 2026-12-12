@@ -77,9 +77,14 @@ function formatMegabytes(bytes) {
  *
  * Perilaku yang dijaga:
  *   - Whitelist ekstensi `STORAGE.DOC_ALLOWED_EXTENSIONS`.
- *   - MIME yang dideklarasikan harus cocok dengan ekstensi. `application/
- *     octet-stream` ditoleransi karena sebagian klien tidak mengirim MIME
- *     spesifik; isi berkas tetap diverifikasi lewat magic-byte di service.
+ *   - MIME yang dideklarasikan harus cocok persis dengan ekstensi menurut
+ *     `DOCUMENT_MIME_TYPES`. Daftar ini sengaja ketat: hanya MIME OOXML resmi
+ *     yang diterima (`.docx` → wordprocessingml.document, `.xlsx` →
+ *     spreadsheetml.sheet); alias lama seperti `application/msword` /
+ *     `application/vnd.ms-excel` DITOLAK karena tidak sesuai format OOXML.
+ *     `application/octet-stream` ditoleransi karena sebagian klien tidak
+ *     mengirim MIME spesifik — isi berkas tetap diverifikasi lewat magic-byte
+ *     di service (`assertDocumentSignature`).
  *   - Berkas ditahan di memory storage; validasi signature/ukuran final
  *     dilakukan service sebelum menulis ke private storage.
  *
@@ -160,7 +165,11 @@ export const uploadMaterial = createDocumentUploader({
   maxSize: STORAGE.DOC_MAX_SIZE,
   label: 'materi pembelajaran',
   required: true,
-  maxSizeMessage: 'Ukuran berkas melebihi batas maksimal yang diizinkan (maksimal 10MB)',
+  // Kontrak pesan BR-007 dipatok pada frasa "maksimal 10MB"; nilainya diturunkan
+  // dari `DOC_MAX_SIZE` agar pesan tetap sinkron bila konfigurasi ukuran berubah.
+  maxSizeMessage: `Ukuran berkas melebihi batas maksimal yang diizinkan (maksimal ${formatMegabytes(
+    STORAGE.DOC_MAX_SIZE
+  )}MB)`,
 });
 
 /**

@@ -38,6 +38,15 @@ export function errorHandler(err, req, res, next) {
     });
   }
 
+  // Payload melebihi batas `express.json({ limit })` (mis. body 10mb)
+  if (err.type === 'entity.too.large') {
+    return apiResponse.error(res, {
+      statusCode: 413,
+      code: 'PAYLOAD_TOO_LARGE',
+      message: 'Ukuran payload permintaan melebihi batas yang diizinkan',
+    });
+  }
+
   // Zod Validation Error
   if (err instanceof ZodError) {
     const formattedErrors = err.errors.map((e) => ({
