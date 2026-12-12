@@ -1,9 +1,10 @@
 /**
  * tests/integration/landing.test.tsx
  *
- * Landing page publik (Fase 1): navbar + drawer mobile, hero, CTA, dan
- * showcase kartu modul. Landing adalah halaman statis tanpa fetch API,
- * sehingga test merender komponen langsung dengan MemoryRouter.
+ * Landing page publik (redesign "ADINSY"): navbar + drawer mobile, hero dengan
+ * visual kartu, logo strip, fitur, peran, 3 langkah, harga, dan FAQ. Halaman
+ * statis tanpa fetch API, sehingga test merender komponen langsung dengan
+ * MemoryRouter.
  */
 
 import { describe, expect, it, beforeEach } from 'vitest';
@@ -67,23 +68,45 @@ describe('LandingPage (Fase 1)', () => {
     expect(screen.queryByRole('button', { name: /tutup menu navigasi/i })).not.toBeInTheDocument();
   });
 
-  it('menampilkan 6 kartu showcase modul LMS', () => {
+  it('hero menampilkan pratinjau kartu mahasiswa/dosen dan widget statistik', () => {
     renderLanding();
-    const showcase = screen.getByRole('region', { name: /pratinjau modul/i });
-    const cards = within(showcase).getAllByRole('article');
-    expect(cards).toHaveLength(6);
-    expect(within(showcase).getByText('Gatekeeping UTS/UAS')).toBeInTheDocument();
+    const visual = screen.getByRole('region', {
+      name: /pratinjau antarmuka e-learning kampus/i,
+    });
+    // Dua kartu ilustratif (Mahasiswa & Dosen) + widget/badge mengambang.
+    expect(within(visual).getAllByRole('article')).toHaveLength(2);
+    expect(within(visual).getByText('Kartu Mahasiswa')).toBeInTheDocument();
+    expect(within(visual).getByText('Kartu Dosen')).toBeInTheDocument();
+    expect(within(visual).getByText('Statistik Belajar')).toBeInTheDocument();
+    expect(within(visual).getByText('Kehadiran')).toBeInTheDocument();
   });
 
-  it('menampilkan statistik dan empat pilar LMS', () => {
+  it('hero menampilkan sub-headline, CTA, dan pill tag kategori', () => {
     renderLanding();
-    // Scope ke region hero: angka yang sama juga dipakai kartu bento (Fase 2).
     const hero = screen.getByRole('region', { name: /pembelajaran kampus terstruktur/i });
-    expect(within(hero).getByText('16')).toBeInTheDocument();
-    expect(within(hero).getByText('0–100')).toBeInTheDocument();
-    expect(within(hero).getByText('24/7')).toBeInTheDocument();
-    expect(within(hero).getByText('Validasi Berkas')).toBeInTheDocument();
-    expect(within(hero).getByText('Direct Enrollment')).toBeInTheDocument();
+
+    expect(within(hero).getByText(/e-learning terpadu/i)).toBeInTheDocument();
+    expect(within(hero).getByRole('link', { name: /mulai belajar/i })).toHaveAttribute(
+      'href',
+      '/login'
+    );
+    expect(within(hero).getByRole('link', { name: /pelajari fitur/i })).toHaveAttribute(
+      'href',
+      '#fitur'
+    );
+
+    // Dua baris pill tag kategori (design §5.2).
+    const tags = within(hero)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+    expect(tags).toEqual([
+      'Presensi Digital',
+      'Tugas',
+      'Kuis',
+      'Materi Terproteksi',
+      'Nilai 0–100',
+      'UTS/UAS',
+    ]);
   });
 
   it('pengalih tema hero mengubah class dark pada <html>', async () => {
@@ -108,22 +131,34 @@ describe('LandingPage (Fase 2)', () => {
     expect(within(strip).getByText('Pemrograman Web')).toBeInTheDocument();
   });
 
-  it('editorial statement dengan eyebrow "Tentang Sistem" dirender', () => {
+  it('section peran menampilkan tiga kartu Admin/Dosen/Mahasiswa', () => {
     renderLanding();
-    expect(screen.getByText(/• tentang sistem/i)).toBeInTheDocument();
+    const peran = screen.getByRole('region', { name: /peran dalam sistem/i });
     expect(
-      screen.getByRole('heading', { level: 2, name: /dirancang untuk mendukung/i })
+      within(peran).getByRole('heading', { level: 2, name: /satu sistem, tiga peran/i })
     ).toBeInTheDocument();
+    expect(within(peran).getAllByRole('article')).toHaveLength(3);
+    for (const badge of ['Admin', 'Dosen', 'Mahasiswa']) {
+      expect(within(peran).getByText(badge)).toBeInTheDocument();
+    }
   });
 
-  it('bento grid menampilkan 4 kartu dengan metrik faktual', () => {
+  it('grid fitur menampilkan 4 kartu dengan konten faktual LMS', () => {
     renderLanding();
-    const fitur = screen.getByRole('region', { name: /fitur utama/i });
+    const fitur = screen.getByRole('region', { name: /fitur utama e-learning kampus/i });
     expect(within(fitur).getAllByRole('article')).toHaveLength(4);
-    expect(within(fitur).getByText('0–100')).toBeInTheDocument();
-    expect(within(fitur).getByText('70%')).toBeInTheDocument();
-    expect(within(fitur).getByText('3')).toBeInTheDocument();
-    expect(within(fitur).getByText('Peran & Audit Trail')).toBeInTheDocument();
+
+    for (const title of [
+      'Ruang Kelas 16 Pertemuan',
+      'Presensi Digital & Alerts',
+      'Dasbor Kelas Terpadu',
+      'Rekap Nilai & Audit Trail',
+    ]) {
+      expect(within(fitur).getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
+    }
+
+    // Fakta produk yang dipertahankan dari desain lama (skala nilai 0–100).
+    expect(within(fitur).getByText(/0–100/)).toBeInTheDocument();
   });
 
   it('anchor nav #fitur dan #peran kini memiliki target id', () => {
@@ -138,12 +173,20 @@ describe('LandingPage (Fase 3)', () => {
     useThemeStore.getState().setTheme('light');
   });
 
-  it('alur belajar menampilkan 4 langkah bernomor', () => {
+  it('alur belajar menampilkan 3 langkah bernomor', () => {
     renderLanding();
     const alur = screen.getByRole('region', { name: /alur belajar 16 pertemuan/i });
-    expect(within(alur).getAllByRole('listitem')).toHaveLength(4);
-    expect(within(alur).getByText('Masuk Multi-Kredensial')).toBeInTheDocument();
-    expect(within(alur).getByText('Rekap Nilai & Kehadiran')).toBeInTheDocument();
+    expect(within(alur).getAllByRole('listitem')).toHaveLength(3);
+
+    for (const title of [
+      'Masuk & Hubungkan Akun',
+      'Presensi & Ikuti Pertemuan',
+      'Tugas, Kuis & Ujian Aman',
+    ]) {
+      expect(within(alur).getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
+    }
+
+    expect(within(alur).getAllByText(/^Langkah \d$/)).toHaveLength(3);
   });
 
   it('FAQ menampilkan 4 pertanyaan', () => {
