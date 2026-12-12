@@ -130,4 +130,15 @@ describe('Fase 0: Middleware uploadMaterial (BR-007, BR-009)', () => {
       assert.match(json.message, /Kesalahan unggah berkas/i);
     });
   });
+
+  describe('6. Validasi kesesuaian MIME-type (NFR-003)', () => {
+    test('menolak berkas .pdf yang dikirim dengan MIME text/plain dengan 400', async () => {
+      const res = await upload({ filename: 'spoofed.pdf', contentType: 'text/plain' });
+      const json = await res.json();
+
+      assert.equal(res.status, 400);
+      assert.equal(json.success, false);
+      assert.match(json.message, /MIME/i);
+    });
+  });
 });

@@ -63,66 +63,6 @@ export function uploadAvatar(req, res, next) {
   });
 }
 
-// File filter untuk materi pembelajaran sesuai BR-007: .pdf, .docx, .xlsx, .zip, maks 10MB
-const materialFileFilter = (req, file, cb) => {
-  const ext = getFileExtension(file.originalname);
-  const isAllowedExt = STORAGE.DOC_ALLOWED_EXTENSIONS.includes(ext);
-
-  if (!isAllowedExt) {
-    return cb(
-      new AppError(
-        'Format berkas tidak didukung. Harap unggah file berformat .pdf, .docx, .xlsx, atau .zip',
-        400
-      ),
-      false
-    );
-  }
-
-  return cb(null, true);
-};
-
-const uploadMaterialMulter = multer({
-  storage,
-  limits: {
-    fileSize: STORAGE.DOC_MAX_SIZE, // 10MB
-  },
-  fileFilter: materialFileFilter,
-});
-
-/**
- * Middleware untuk penanganan unggah berkas materi pembelajaran (BR-007, BR-009)
- * Membaca field `file` dari multipart/form-data.
- *
- * Berkas ditahan di memory storage agar controller dapat memvalidasi ukuran dan
- * ekstensi sebelum menulis ke direktori privat `storage/private/materials/`.
- * Nama field `file` mengikuti konvensi `multipart/form-data` pada dokumentasi
- * OpenAPI (satu berkas per entri materi).
- */
-export function uploadMaterial(req, res, next) {
-  uploadMaterialMulter.single('file')(req, res, (err) => {
-    if (err) {
-      if (err instanceof multer.MulterError) {
-        if (err.code === 'LIMIT_FILE_SIZE') {
-          return next(
-            new AppError(
-              'Ukuran berkas melebihi batas maksimal yang diizinkan (maksimal 10MB)',
-              400
-            )
-          );
-        }
-        return next(new AppError(`Kesalahan unggah berkas: ${err.message}`, 400));
-      }
-      return next(err);
-    }
-
-    if (!req.file) {
-      return next(new AppError('Berkas materi pembelajaran wajib diunggah', 400));
-    }
-
-    return next();
-  });
-}
-
 /** MIME netral yang tidak membocorkan format; signature tetap diverifikasi. */
 const OCTET_STREAM_MIME = 'application/octet-stream';
 
@@ -137,9 +77,14 @@ function formatMegabytes(bytes) {
  *
  * Perilaku yang dijaga:
  *   - Whitelist ekstensi `STORAGE.DOC_ALLOWED_EXTENSIONS`.
- *   - MIME yang dideklarasikan harus cocok dengan ekstensi. `application/
- *     octet-stream` ditoleransi karena sebagian klien tidak mengirim MIME
- *     spesifik; isi berkas tetap diverifikasi lewat magic-byte di service.
+ *   - MIME yang dideklarasikan harus cocok persis dengan ekstensi menurut
+ *     `DOCUMENT_MIME_TYPES`. Daftar ini sengaja ketat: hanya MIME OOXML resmi
+ *     yang diterima (`.docx` → wordprocessingml.document, `.xlsx` →
+ *     spreadsheetml.sheet); alias lama seperti `application/msword` /
+ *     `application/vnd.ms-excel` DITOLAK karena tidak sesuai format OOXML.
+ *     `application/octet-stream` ditoleransi karena sebagian klien tidak
+ *     mengirim MIME spesifik — isi berkas tetap diverifikasi lewat magic-byte
+ *     di service (`assertDocumentSignature`).
  *   - Berkas ditahan di memory storage; validasi signature/ukuran final
  *     dilakukan service sebelum menulis ke private storage.
  *
@@ -148,6 +93,7 @@ function formatMegabytes(bytes) {
  * @param {number} [options.maxSize] batas ukuran byte
  * @param {string} [options.label='dokumen'] label untuk pesan galat
  * @param {boolean} [options.required=true] wajib ada berkas?
+ * @param {string} [options.maxSizeMessage] pesan galat khusus saat melebihi ukuran
  * @returns {import('express').RequestHandler}
  */
 export function createDocumentUploader({
@@ -155,8 +101,11 @@ export function createDocumentUploader({
   maxSize = STORAGE.DOC_MAX_SIZE,
   label = 'dokumen',
   required = true,
+  maxSizeMessage,
 } = {}) {
   const maxSizeLabel = formatMegabytes(maxSize);
+  const resolvedMaxSizeMessage =
+    maxSizeMessage || `Ukuran berkas melebihi batas maksimal (maks ${maxSizeLabel}MB)`;
 
   const instance = multer({
     storage,
@@ -191,12 +140,7 @@ export function createDocumentUploader({
       if (err) {
         if (err instanceof multer.MulterError) {
           if (err.code === 'LIMIT_FILE_SIZE') {
-            return next(
-              new AppError(
-                `Ukuran berkas melebihi batas maksimal (maks ${maxSizeLabel}MB)`,
-                400
-              )
-            );
+            return next(new AppError(resolvedMaxSizeMessage, 400));
           }
           return next(new AppError(`Kesalahan unggah berkas: ${err.message}`, 400));
         }
@@ -211,6 +155,22 @@ export function createDocumentUploader({
     });
   };
 }
+
+/**
+ * Middleware untuk penanganan unggah berkas materi pembelajaran (BR-007, BR-009, NFR-003).
+ * Membaca field `file` dari multipart/form-data dan memvalidasi ekstensi + MIME.
+ */
+export const uploadMaterial = createDocumentUploader({
+  field: 'file',
+  maxSize: STORAGE.DOC_MAX_SIZE,
+  label: 'materi pembelajaran',
+  required: true,
+  // Kontrak pesan BR-007 dipatok pada frasa "maksimal 10MB"; nilainya diturunkan
+  // dari `DOC_MAX_SIZE` agar pesan tetap sinkron bila konfigurasi ukuran berubah.
+  maxSizeMessage: `Ukuran berkas melebihi batas maksimal yang diizinkan (maksimal ${formatMegabytes(
+    STORAGE.DOC_MAX_SIZE
+  )}MB)`,
+});
 
 /**
  * Berkas soal tugas — OPSIONAL (Pertemuan 3 dst, FR-032).

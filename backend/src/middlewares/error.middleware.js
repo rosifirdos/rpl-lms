@@ -29,6 +29,24 @@ export function errorHandler(err, req, res, next) {
     });
   }
 
+  // Malformed JSON payload dari express.json()
+  if (err instanceof SyntaxError && err.status === 400 && err.type === 'entity.parse.failed') {
+    return apiResponse.error(res, {
+      statusCode: 400,
+      code: 'INVALID_JSON',
+      message: 'Payload JSON tidak valid',
+    });
+  }
+
+  // Payload melebihi batas `express.json({ limit })` (mis. body 10mb)
+  if (err.type === 'entity.too.large') {
+    return apiResponse.error(res, {
+      statusCode: 413,
+      code: 'PAYLOAD_TOO_LARGE',
+      message: 'Ukuran payload permintaan melebihi batas yang diizinkan',
+    });
+  }
+
   // Zod Validation Error
   if (err instanceof ZodError) {
     const formattedErrors = err.errors.map((e) => ({

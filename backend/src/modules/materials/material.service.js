@@ -9,17 +9,25 @@ import {
   ensureCanReadClass,
 } from '../../utils/ownership.js';
 import {
+  DOCUMENT_MIME_TYPES,
   generateStorageName,
   sanitizeFilename,
 } from '../../utils/storage.js';
+import { assertDocumentSignature } from '../../utils/fileSignature.js';
 import { fileExists, openReadStream, putFile, removeFile } from '../../utils/fileStore.js';
 
-const MATERIAL_MIME_TYPES = {
-  '.pdf': 'application/pdf',
-  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  '.zip': 'application/zip',
-};
+/**
+ * MIME kanonik untuk metadata `files.mime_type` dan header unduhan materi.
+ *
+ * Diturunkan dari `DOCUMENT_MIME_TYPES` (sumber tunggal validasi MIME) dengan
+ * memilih varian pertama tiap ekstensi — `.zip` tetap tersimpan sebagai
+ * `application/zip` — sehingga tidak ada risiko drift antara jalur unggah.
+ */
+const MATERIAL_MIME_TYPES = Object.freeze(
+  Object.fromEntries(
+    Object.entries(DOCUMENT_MIME_TYPES).map(([extension, mimes]) => [extension, mimes[0]])
+  )
+);
 
 const MATERIAL_FILE_SELECT = {
   id: true,
@@ -90,6 +98,14 @@ export class MaterialService {
     if (!mimeType) {
       throw new AppError('Format berkas materi tidak didukung', 400);
     }
+
+    const allowedMimes = DOCUMENT_MIME_TYPES[extension] || [];
+    const declaredMime = String(file.mimetype || '').trim().toLowerCase();
+    if (declaredMime && declaredMime !== 'application/octet-stream' && !allowedMimes.includes(declaredMime)) {
+      throw new AppError('Tipe berkas (MIME) tidak sesuai dengan ekstensi berkas', 400);
+    }
+
+    assertDocumentSignature(file.buffer, extension);
 
     const originalName = sanitizeFilename(file.originalname);
     if (!originalName || originalName.length > 255) {
