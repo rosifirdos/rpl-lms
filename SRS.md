@@ -844,8 +844,8 @@ Sistem E-Learning Kampus mengimplementasikan antarmuka layanan berbasis RESTful 
 
 | Fitur / Modul | Skenario Kondisi | Respons & Penanganan Sistem |
 | --- | --- | --- |
-| **Validasi Berkas** | Mahasiswa mengunggah file dengan format `.rar`, `.exe`, `.jpg`, atau `.php` pada tugas | Sistem otomatis menolak unggahan. Mengembalikan status HTTP 422 Unprocessable Entity dengan pesan: *"Format berkas tidak didukung. Harap unggah file .pdf, .docx, .xlsx, atau .zip"*. |
-| **Validasi Berkas** | Mahasiswa/Dosen mengunggah berkas dengan ukuran > 10MB (misal 15MB) | Sistem otomatis menolak unggahan di gerbang pemeriksaan. Mengembalikan status HTTP 413 Payload Too Large dengan pesan: *"Ukuran berkas melebihi batas maksimal yang diizinkan (maks 10MB)"*. |
+| **Validasi Berkas** | Mahasiswa mengunggah file dengan format `.rar`, `.exe`, `.jpg`, atau `.php` pada tugas | Sistem otomatis menolak unggahan. Mengembalikan status HTTP **400 Bad Request** dengan pesan: *"Format berkas tidak didukung. Harap unggah file .pdf, .docx, .xlsx, atau .zip"*. Catatan: penggunaan `422 Unprocessable Entity` masih menjadi target penyempurnaan kontrak dan belum diterapkan. |
+| **Validasi Berkas** | Mahasiswa/Dosen mengunggah berkas dengan ukuran > 10MB (misal 15MB) | Sistem otomatis menolak unggahan di gerbang pemeriksaan. Mengembalikan status HTTP **400 Bad Request** dengan pesan: *"Ukuran berkas melebihi batas maksimal yang diizinkan (maks 10MB)"*. Catatan: body parser sudah mengembalikan `413 PAYLOAD_TOO_LARGE` untuk payload JSON/urlencoded yang melebihi batas, sedangkan penerapan `413` pada validasi unggah multipart masih menjadi target penyempurnaan kontrak. |
 | **Penilaian Tugas** | Dosen memasukkan nilai numerik di luar rentang 0 s.d. 100 (misal: -10 atau 105) | Sistem menolak proses penyimpanan. Menampilkan pesan validasi: *"Nilai tugas wajib berupa angka antara 0 hingga 100"*. |
 | **Penyerahan Tugas** | Mahasiswa mengunggah jawaban setelah batas deadline dan tugas tidak mengizinkan pengumpulan terlambat | Sistem menolak pengunggahan dengan pesan: *"Batas waktu pengumpulan tugas telah berakhir"*. |
 | **Penyerahan Tugas** | Mahasiswa mengunggah jawaban setelah deadline pada tugas yang mengizinkan keterlambatan | Sistem menerima berkas, mencatat stempel waktu pengumpulan, dan otomatis menandai status penyerahan sebagai *"Terlambat (Late Submission)"*. |
@@ -897,7 +897,7 @@ Sistem E-Learning Kampus menyediakan fitur pemantauan dan rekapitulasi data untu
 2. **Rekapitulasi Penilaian Tugas:** Tabel kompilasi perolehan skor tugas (skor 0–100) per mahasiswa untuk seluruh tugas yang diterbitkan dalam satu semester.
 3. **Monitoring Progress Belajar:** Indikator visual tingkat ketuntasan aktivitas pembelajaran mahasiswa di kelas (materi diakses, tugas diserahkan, kuis diselesaikan).
 4. **Laporan Aktivitas Kelas (Admin):** Ringkasan statistik aktivitas perkuliahan di E-Learning Kampus, meliputi jumlah tugas aktif, total submission terkumpul, keaktifan presensi dosen, dan volume penyimpanan berkas.
-5. **Ekspor Data:** Fitur ekspor rekapitulasi nilai dan presensi mahasiswa ke format spreadsheet (`.xlsx` atau `.csv`) untuk kemudahan pelaporan dosen.
+5. **Ekspor Data:** Fitur ekspor rekapitulasi nilai dan presensi mahasiswa ke format spreadsheet (`.xlsx` atau `.csv`) untuk kemudahan pelaporan dosen. *Status implementasi:* ekspor `.csv` tersedia; ekspor `.xlsx` masih ditangguhkan (*deferred*) menunggu persetujuan dependensi pustaka Excel (`exceljs`), dan endpoint mengembalikan HTTP `400` dengan pesan eksplisit (bukan `500`) bila `format=xlsx` diminta.
 
 ---
 

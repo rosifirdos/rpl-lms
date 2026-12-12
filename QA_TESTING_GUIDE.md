@@ -750,8 +750,10 @@ Belum / Menyimpang) | Bukti (file:line) | Catatan
 
 Fokus:
 1. Endpoint di SRS Bab 21 — mana yang tidak ada, mana yang path-nya berbeda.
-2. Kode status HTTP — apakah sesuai SRS Bab 22 (mis. SRS menyebut 422/413 untuk
-   validasi berkas; kode memakai 400 — tandai sebagai penyimpangan spesifikasi).
+2. Kode status HTTP — apakah sesuai SRS Bab 22 (mis. validasi berkas kini
+   diselaraskan ke `400` untuk format tidak didukung dan ukuran berlebih;
+   verifikasi ulang terhadap implementasi terkini dan tandai sebagai
+   penyimpangan spesifikasi bila masih berbeda).
 3. NFR-003/NFR-004/NFR-005 (validasi berkas, ukuran, storage privat).
 4. Klaim di README (jumlah test, port server, akun seeder) vs kenyataan di repo.
 5. Traceability SRS Bab 29: TC mana yang benar-benar bisa dibuktikan sekarang.

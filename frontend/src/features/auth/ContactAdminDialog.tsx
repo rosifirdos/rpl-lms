@@ -4,8 +4,10 @@
  * Dialog arahan pemulihan kata sandi lewat administrator.
  *
  * Pemulihan kata sandi mandiri sengaja TIDAK disediakan: demi keamanan akun,
- * pengguna hanya diarahkan menghubungi administrator (admin@lms.id) dan tidak
- * dapat mengatur ulang kata sandi sendiri.
+ * pengguna hanya diarahkan menghubungi administrator dan tidak dapat mengatur
+ * ulang kata sandi sendiri. Alamat email administrator di bawah ini bersifat
+ * contoh/mockup untuk keperluan tampilan (lihat `ADMIN_EMAIL`) — bukan alamat
+ * resmi dan tidak terhubung ke akun seeder (`admin@kampus.ac.id`).
  *
  * Memakai komponen `Modal` UI kit (scrim, Escape, focus trap, atribut ARIA)
  * dengan token `landing-*` agar selaras dengan tampilan halaman login.
@@ -13,7 +15,13 @@
 
 import { Modal } from '../../components/ui';
 
-/** Alamat email administrator yang menangani reset kata sandi. */
+/**
+ * Alamat email administrator yang menangani reset kata sandi.
+ *
+ * Catatan: nilai ini adalah contoh/mockup untuk keperluan tampilan, bukan
+ * alamat resmi. Ganti dengan alamat administrator sungguhan sebelum dipakai
+ * di lingkungan produksi.
+ */
 export const ADMIN_EMAIL = 'admin@lms.id';
 
 interface ContactAdminDialogProps {
