@@ -9,9 +9,11 @@ import {
   ensureCanReadClass,
 } from '../../utils/ownership.js';
 import {
+  DOCUMENT_MIME_TYPES,
   generateStorageName,
   sanitizeFilename,
 } from '../../utils/storage.js';
+import { assertDocumentSignature } from '../../utils/fileSignature.js';
 import { fileExists, openReadStream, putFile, removeFile } from '../../utils/fileStore.js';
 
 const MATERIAL_MIME_TYPES = {
@@ -90,6 +92,14 @@ export class MaterialService {
     if (!mimeType) {
       throw new AppError('Format berkas materi tidak didukung', 400);
     }
+
+    const allowedMimes = DOCUMENT_MIME_TYPES[extension] || [];
+    const declaredMime = String(file.mimetype || '').trim().toLowerCase();
+    if (declaredMime && declaredMime !== 'application/octet-stream' && !allowedMimes.includes(declaredMime)) {
+      throw new AppError('Tipe berkas (MIME) tidak sesuai dengan ekstensi berkas', 400);
+    }
+
+    assertDocumentSignature(file.buffer, extension);
 
     const originalName = sanitizeFilename(file.originalname);
     if (!originalName || originalName.length > 255) {

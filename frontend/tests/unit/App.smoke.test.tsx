@@ -55,7 +55,7 @@ describe('Smoke test router baru', () => {
 
   it('merender halaman login pada /login', () => {
     renderRoute('/login');
-    expect(screen.getByRole('heading', { name: /masuk ke e-learning kampus/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /masuk ke akun anda/i })).toBeInTheDocument();
   });
 
   it('merender halaman lupa password pada /forgot-password', () => {
@@ -65,7 +65,7 @@ describe('Smoke test router baru', () => {
 
   it('guard: pengguna anonim di /dashboard diarahkan ke /login', () => {
     renderRoute('/dashboard');
-    expect(screen.getByRole('heading', { name: /masuk ke e-learning kampus/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /masuk ke akun anda/i })).toBeInTheDocument();
   });
 
   it('rute tidak dikenal menampilkan 404', () => {

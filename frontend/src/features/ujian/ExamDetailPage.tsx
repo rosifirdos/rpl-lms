@@ -91,7 +91,7 @@ export default function ExamDetailPage() {
       : status === 'ditutup'
         ? 'Ujian telah ditutup. Pengerjaan tidak dapat dimulai lagi.'
         : !eligibility
-          ? 'Kelayakan belum dapat diverifikasi.'
+          ? 'Tombol mulai ujian dinonaktifkan hingga kelayakan kehadiran diverifikasi.'
           : !eligibility.eligible
             ? 'Anda belum memenuhi syarat kehadiran untuk ujian ini.'
             : null;

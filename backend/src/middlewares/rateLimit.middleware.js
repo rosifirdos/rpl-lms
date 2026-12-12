@@ -41,7 +41,7 @@ export const generalLimiter = createRateLimiter({
 export const authLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000, // 15 menit
   max: 20, // Maksimal 20 percobaan per 15 menit (optimized dari 10)
-  message: 'Terlalu banyak percobaan autentikasi. Untuk keamanan, akun Anda distegankan selama 15 menit.',
+  message: 'Terlalu banyak percobaan autentikasi. Untuk keamanan, akun Anda ditangguhkan selama 15 menit.',
   skip: (req) => process.env.NODE_ENV === 'test' && !req.headers['x-enforce-rate-limit'],
   keyGenerator: (req) => {
     // Gunakan kombinasi IP + identifier untuk mencegah satu IP membatasi banyak user

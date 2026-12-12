@@ -29,6 +29,15 @@ export function errorHandler(err, req, res, next) {
     });
   }
 
+  // Malformed JSON payload dari express.json()
+  if (err instanceof SyntaxError && err.status === 400 && err.type === 'entity.parse.failed') {
+    return apiResponse.error(res, {
+      statusCode: 400,
+      code: 'INVALID_JSON',
+      message: 'Payload JSON tidak valid',
+    });
+  }
+
   // Zod Validation Error
   if (err instanceof ZodError) {
     const formattedErrors = err.errors.map((e) => ({
